@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="auth-wrap">
+      <section class="card">
+        <h1>Đăng nhập</h1>
+        <p class="subtitle">Truy cập hệ thống theo vai trò của bạn.</p>
+
+        <div id="login-alert" class="alert" role="status" style="margin-top:16px;"></div>
+
+        <form id="login-form" novalidate style="margin-top:16px;">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="example@anbinh.vn" required>
+            <div class="field-error" data-error-for="email"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="matKhau">Mật khẩu</label>
+            <input id="matKhau" name="matKhau" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+            <div class="field-error" data-error-for="matKhau"></div>
+          </div>
+
+          <button type="submit" class="btn-block" id="btn-submit">Đăng nhập</button>
+        </form>
+
+        <p style="margin-top:16px;text-align:center;color:var(--text-muted);">
+          Chưa có tài khoản bệnh nhân? <a href="register.html"><strong>Đăng ký ngay</strong></a>
+        </p>
+
+        <div class="demo-box">
+          <small style="color:var(--text-muted);font-weight:600;">Đăng nhập nhanh tài khoản mẫu (mật khẩu: <code>123456</code>):</small>
+          <div class="demo-grid">
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="benhnhan@anbinh.vn">Bệnh nhân (Lê Bảo An)</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="letan@anbinh.vn">Lễ tân (Trần Nhật Vy)</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="bacsi@anbinh.vn">Bác sĩ (BS. Phan Minh An)</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="quantri@anbinh.vn">Quản trị (Lê Thanh Hà)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      await UI.initPage({ root: '..', activeNav: 'login', redirectIfLoggedIn: true });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('registered') === '1') {
+        UI.showAlert('login-alert', 'success', 'Đăng ký thành công! Vui lòng đăng nhập.');
+      }
+      if (params.get('email')) {
+        document.getElementById('email').value = params.get('email');
+      }
+
+      const form = document.getElementById('login-form');
+      const submitBtn = document.getElementById('btn-submit');
+
+      async function performLogin(email, matKhau) {
+        UI.clearFieldErrors(form);
+        UI.showAlert('login-alert', '', '');
+        if (!email.trim() || !matKhau) {
+          UI.showAlert('login-alert', 'error', 'Vui lòng nhập đầy đủ email và mật khẩu.');
+          return;
+        }
+        submitBtn.disabled = true;
+        try {
+          const user = await Api.auth.login({ email: email.trim(), matKhau });
+          const next = params.get('next');
+          const isSafeNext = next && !next.startsWith('//') && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(next) && !next.includes('\\');
+          if (isSafeNext && user.vaiTro === 'BENH_NHAN') {
+            window.location.href = next.startsWith('/') ? next : `../${next}`;
+          } else {
+            window.location.href = UI.homeForRole(user.vaiTro, '..');
+          }
+        } catch (err) {
+          UI.showApiError('login-alert', form, err);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        performLogin(form.email.value, form.matKhau.value);
+      });
+
+      document.querySelectorAll('.demo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          form.email.value = btn.dataset.email;
+          form.matKhau.value = '123456';
+          performLogin(form.email.value, form.matKhau.value);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
