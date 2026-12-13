@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+|Người dùng|
+start
+|Người dùng|
+:Nhập định danh và mật khẩu;
+|Hệ thống|
+:Xác thực tài khoản và tra quyền;
+|Hệ thống|
+if (Được đăng nhập?) then ([Không])
+:Báo lỗi, không tạo phiên;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Tạo phiên làm việc;
+|Hệ thống|
+:Mở giao diện theo vai trò;
+stop
+@enduml

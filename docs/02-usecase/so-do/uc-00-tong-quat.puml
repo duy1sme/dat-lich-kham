@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam shadowing false
+actor "Bệnh nhân" as BN
+actor "Lễ tân" as LT
+actor "SMTP" as MAIL
+actor "Bác sĩ" as BS
+actor "Quản trị viên" as QT
+rectangle "Hệ thống quản lý đặt lịch khám bệnh" {
+usecase "UC06  Xem lịch và kết quả" as UC06
+usecase "UC04  Đặt lịch khám" as UC04
+usecase "UC08  Xác nhận lịch" as UC08
+usecase "UC07  Gửi email lịch khám" as UC07
+usecase "UC01b  Đăng nhập" as UC01b
+usecase "UC09  Check-in và cấp số" as UC09
+usecase "UC11  Xem lịch theo ca" as UC11
+usecase "UC12  Khám và ghi kết quả" as UC12
+usecase "UC17  Báo bận và xét duyệt" as UC17
+usecase "UC15  Tạo ca theo tuần" as UC15
+}
+BN -- UC06
+BN -- UC04
+LT -- UC04
+LT -- UC08
+BN -- UC07
+MAIL -- UC07
+BN -- UC01b
+LT -- UC01b
+BS -- UC01b
+QT -- UC01b
+LT -- UC09
+BS -- UC11
+BS -- UC12
+BS -- UC17
+QT -- UC17
+QT -- UC15
+@enduml

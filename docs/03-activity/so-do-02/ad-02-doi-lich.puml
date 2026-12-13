@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+|Bệnh nhân / Lễ tân|
+start
+|Bệnh nhân / Lễ tân|
+:Chọn lịch cần đổi;
+|Hệ thống|
+:Xét quyền, trạng thái và mốc ≥ 2 giờ của BN;
+|Hệ thống|
+if (Được đổi?) then ([Không])
+:Từ chối, giữ lịch cũ;
+stop
+else ([Có])
+endif
+|Bệnh nhân / Lễ tân|
+:Chọn giờ mới và xác nhận;
+|Hệ thống|
+:Xét lại hạn, khung trống và trùng giờ khi ghi;
+|Hệ thống|
+if (Đổi được?) then ([Không])
+:Báo lỗi, giữ chỗ cũ;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Lưu giờ mới và trả chỗ cũ cùng lúc;
+stop
+@enduml

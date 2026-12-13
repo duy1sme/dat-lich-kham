@@ -1,0 +1,27 @@
+@startuml
+skinparam shadowing false
+skinparam shadowing false
+actor "BN / Lễ tân" as P
+participant "Giao diện" as U
+participant "Spring Boot" as H
+participant "MySQL" as M
+P -> U : Chọn bác sĩ, ngày
+U -> H : Tra giờ khám
+H -> M : Đọc khung trống
+M --> H : Các khung còn rảnh
+H --> U : Danh sách giờ
+U --> P : Hiển thị giờ
+P -> U : Chọn giờ, gửi lý do
+U -> H : Yêu cầu đặt lịch
+H -> M : Xét và giữ chỗ [ĐX]
+alt Đủ điều kiện và giữ được chỗ
+M --> H : Ghi lịch thành công
+H --> U : Chờ xác nhận
+U --> P : Thông tin lịch hẹn
+else Trùng, mất chỗ hoặc sai hạn
+M --> H : Không ghi lịch
+H --> U : Lý do từ chối
+U --> P : Thông báo để sửa
+end
+
+@enduml

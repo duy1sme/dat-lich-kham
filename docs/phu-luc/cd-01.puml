@@ -1,0 +1,67 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class "Bác sĩ" as C0 {
+họ tên
+chuyên khoa
+xemCa()
+}
+class "Ca" as C1 {
+ngày
+giờ đầu
+giờ cuối
+phânCông()
+}
+class "Phòng" as C2 {
+mã
+tên phòng
+kiểmTraTrùng()
+}
+class "Báo bận" as C3 {
+lúc báo
+quyết định
+xétDuyệt()
+}
+class "Khung giờ" as C4 {
+giờ đầu
+thời lượng
+giữChỗ()
+}
+class "Tài khoản" as C5 {
+định danh
+vai trò
+xácThực()
+}
+class "Kết quả" as C6 {
+chẩn đoán
+lời dặn
+ghiKếtQuả()
+}
+class "Lịch hẹn" as C7 {
+lý do
+trạng thái
+số
+xácNhận()
+hủy()
+}
+class "Hồ sơ" as C8 {
+họ tên
+liên hệ
+cậpNhật()
+}
+class "Đánh giá" as C9 {
+mức
+nhận xét
+gửi()
+}
+C0 "0..1" -- "0..*" C1
+C1 "0..*" -- "0..1" C2
+C1 "1" -- "1..*" C4
+C1 "1" -- "0..*" C3
+C4 "1" -- "0..*" C7
+C5 "0..1" -- "0..1" C8
+C6 "0..1" -- "1" C7
+C7 "0..*" -- "1" C8
+C7 "1" -- "0..1" C9
+
+@enduml
