@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="auth-wrap">
+      <section class="card">
+        <h1>Đăng ký bệnh nhân</h1>
+        <p class="subtitle">Tạo tài khoản mới để đặt lịch và theo dõi kết quả khám.</p>
+
+        <div id="reg-alert" class="alert" role="status" style="margin-top:16px;"></div>
+
+        <form id="reg-form" novalidate style="margin-top:16px;">
+          <div class="form-group">
+            <label for="hoTen">Họ và tên *</label>
+            <input id="hoTen" name="hoTen" type="text" placeholder="Nguyễn Văn An" required>
+            <div class="field-error" data-error-for="hoTen"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" placeholder="an@gmail.com" required>
+            <div class="field-error" data-error-for="email"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="soDienThoai">Số điện thoại</label>
+            <input id="soDienThoai" name="soDienThoai" type="tel" placeholder="0901234567">
+            <div class="field-error" data-error-for="soDienThoai"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="matKhau">Mật khẩu (tối thiểu 6 ký tự) *</label>
+            <input id="matKhau" name="matKhau" type="password" placeholder="••••••" required>
+            <div class="field-error" data-error-for="matKhau"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="xacNhanMatKhau">Xác nhận mật khẩu *</label>
+            <input id="xacNhanMatKhau" name="xacNhanMatKhau" type="password" placeholder="Nhập lại mật khẩu" required>
+            <div class="field-error" data-error-for="xacNhanMatKhau"></div>
+          </div>
+
+          <button type="submit" class="btn-block" id="btn-reg">Đăng ký tài khoản</button>
+        </form>
+
+        <p style="margin-top:16px;text-align:center;color:var(--text-muted);">
+          Đã có tài khoản? <a href="login.html"><strong>Đăng nhập</strong></a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      await UI.initPage({ root: '..', activeNav: 'register', redirectIfLoggedIn: true });
+
+      const form = document.getElementById('reg-form');
+      const btn = document.getElementById('btn-reg');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(form);
+        UI.showAlert('reg-alert', '', '');
+
+        const hoTen = form.hoTen.value.trim();
+        const email = form.email.value.trim();
+        const soDienThoai = form.soDienThoai.value.trim();
+        const matKhau = form.matKhau.value;
+        const xacNhan = form.xacNhanMatKhau.value;
+
+        const errs = {};
+        if (!hoTen) errs.hoTen = 'Vui lòng nhập họ và tên.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Email không hợp lệ.';
+        if (soDienThoai && !/^0\d{9,10}$/.test(soDienThoai)) errs.soDienThoai = 'Số điện thoại gồm 10–11 chữ số, bắt đầu bằng 0.';
+        if (matKhau.length < 6) errs.matKhau = 'Mật khẩu tối thiểu 6 ký tự.';
+        if (matKhau !== xacNhan) errs.xacNhanMatKhau = 'Mật khẩu xác nhận không khớp.';
+
+        if (Object.keys(errs).length) {
+          UI.applyFieldErrors(form, errs);
+          UI.showAlert('reg-alert', 'error', 'Vui lòng kiểm tra lại thông tin đã nhập.');
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          await Api.auth.register({ email, matKhau, hoTen, soDienThoai });
+          try {
+            await Api.auth.login({ email, matKhau });
+            window.location.href = '../patient/index.html';
+          } catch (_) {
+            window.location.href = `login.html?registered=1&email=${encodeURIComponent(email)}`;
+          }
+        } catch (err) {
+          UI.showApiError('reg-alert', form, err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

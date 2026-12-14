@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt lịch khám · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Đặt lịch khám</h1>
+        <p class="subtitle">Chọn chuyên khoa, bác sĩ và khung giờ còn trống phù hợp với bạn.</p>
+      </div>
+      <a class="btn btn-light" href="appointments.html">Xem lịch của tôi</a>
+    </div>
+
+    <div id="book-alert" class="alert" role="status"></div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Chọn lịch khám (F03–F04)</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="ck-select">Chuyên khoa</label>
+            <select id="ck-select">
+              <option value="">Tất cả chuyên khoa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="doc-select">Bác sĩ</label>
+            <select id="doc-select"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="book-date">Ngày khám</label>
+          <input id="book-date" type="date">
+        </div>
+
+        <div class="form-group">
+          <label>Giờ còn trống</label>
+          <div id="slots-box" class="slots-grid"></div>
+          <div id="slots-empty" class="note-box" style="display:none;"></div>
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label for="ly-do">Lý do khám</label>
+          <textarea id="ly-do" placeholder="Mô tả ngắn triệu chứng hoặc nhu cầu khám…"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Thông tin lịch hẹn</h2>
+        <div class="who-box">
+          <span class="who-icon" id="sum-icon">BS</span>
+          <div>
+            <strong id="sum-doc">—</strong>
+            <small id="sum-ck" style="display:block;color:var(--text-muted);">Chưa chọn bác sĩ</small>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <small>Bệnh nhân</small>
+          <strong id="sum-patient">—</strong>
+        </div>
+        <div class="detail-row">
+          <small>Ngày khám</small>
+          <strong id="sum-date">—</strong>
+        </div>
+        <div class="detail-row">
+          <small>Khung giờ</small>
+          <strong id="sum-slot">Chưa chọn</strong>
+        </div>
+        <div class="detail-row">
+          <small>Phòng khám</small>
+          <strong id="sum-room">—</strong>
+        </div>
+
+        <div class="note-box">
+          <span>Sau khi đặt, lịch có trạng thái <strong>Chờ xác nhận</strong>. Bạn có thể đổi hoặc hủy trước giờ khám ít nhất 2 giờ.</span>
+        </div>
+
+        <button type="button" id="btn-confirm-book" class="btn-block" style="margin-top:16px;">Đặt lịch khám</button>
+
+        <div id="booking-success-card" style="display:none;margin-top:16px;padding:14px;border-radius:12px;background:var(--green-bg);color:var(--green-text);">
+          <strong>Đặt lịch thành công!</strong>
+          <div style="margin-top:6px;">Mã lịch: <strong id="booked-code"></strong></div>
+          <div style="margin-top:10px;">
+            <a class="btn btn-sm" href="appointments.html">Quản lý lịch hẹn</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      const user = await UI.initPage({ root: '..', activeNav: 'patient-book', allowedRoles: ['BENH_NHAN'] });
+      if (!user) return;
+
+      document.getElementById('sum-patient').textContent = user.hoTen;
+
+      const params = new URLSearchParams(window.location.search);
+      const ckSelect = document.getElementById('ck-select');
+      const docSelect = document.getElementById('doc-select');
+      const dateInput = document.getElementById('book-date');
+      const slotsBox = document.getElementById('slots-box');
+      const slotsEmpty = document.getElementById('slots-empty');
+      const lyDoEl = document.getElementById('ly-do');
+      const bookBtn = document.getElementById('btn-confirm-book');
+
+      dateInput.min = UI.todayIso();
+      dateInput.value = params.get('ngay') || UI.todayIso();
+
+      let doctors = [];
+      let currentSlots = [];
+      let selectedSlotId = params.get('khungGioId') ? Number(params.get('khungGioId')) : null;
+
+      function updateSummary() {
+        const doc = doctors.find(d => d.id === Number(docSelect.value));
+        const slot = currentSlots.find(s => s.id === selectedSlotId && s.trangThai === 'TRONG');
+        document.getElementById('sum-doc').textContent = doc ? UI.formatDoctorName(doc.hocVi, doc.hoTen) : '—';
+        document.getElementById('sum-ck').textContent = doc ? `${doc.chuyenKhoa} · ★ ${doc.diemDanhGia || '—'} (${doc.soDanhGia})` : '—';
+        document.getElementById('sum-icon').textContent = doc ? doc.hoTen.split(/\s+/).pop().charAt(0).toUpperCase() : 'BS';
+        document.getElementById('sum-room').textContent = doc ? (doc.phongKham || '—') : '—';
+        document.getElementById('sum-date').textContent = UI.formatDateVi(dateInput.value);
+        document.getElementById('sum-slot').textContent = slot ? `${slot.gioBatDau} – ${slot.gioKetThuc}` : 'Chưa chọn';
+      }
+
+      async function loadSpecialties() {
+        const list = await Api.public.specialties();
+        list.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c.id;
+          o.textContent = c.ten;
+          ckSelect.appendChild(o);
+        });
+      }
+
+      async function loadDoctors(preferredDocId) {
+        doctors = await Api.public.doctors({ chuyenKhoaId: ckSelect.value });
+        docSelect.innerHTML = '';
+        if (!doctors.length) {
+          docSelect.innerHTML = '<option value="">Không có bác sĩ</option>';
+          currentSlots = [];
+          slotsBox.innerHTML = '';
+          updateSummary();
+          return;
+        }
+        doctors.forEach(d => {
+          const o = document.createElement('option');
+          o.value = d.id;
+          o.textContent = `${d.hoTen} (${d.chuyenKhoa} · ${d.phongKham})`;
+          docSelect.appendChild(o);
+        });
+        if (preferredDocId && doctors.some(d => d.id === Number(preferredDocId))) {
+          docSelect.value = String(preferredDocId);
+        }
+        await loadSlots();
+      }
+
+      async function loadSlots() {
+        slotsBox.innerHTML = '';
+        slotsEmpty.style.display = 'none';
+        if (!docSelect.value || !dateInput.value) {
+          currentSlots = [];
+          updateSummary();
+          return;
+        }
+        try {
+          currentSlots = await Api.public.slots(Number(docSelect.value), dateInput.value);
+          if (!currentSlots.length) {
+            slotsEmpty.style.display = 'flex';
+            slotsEmpty.textContent = 'Ngày này đã hết chỗ hoặc chưa có ca làm. Vui lòng chọn ngày khác.';
+            selectedSlotId = null;
+            updateSummary();
+            return;
+          }
+          if (!currentSlots.some(s => s.id === selectedSlotId && s.trangThai === 'TRONG')) {
+            selectedSlotId = null;
+          }
+          slotsBox.innerHTML = currentSlots.map(sl => {
+            const dis = sl.trangThai !== 'TRONG';
+            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : sl.trangThai === 'KHOA' ? 'locked' : (selectedSlotId === sl.id ? 'selected' : '');
+            const text = sl.trangThai === 'TRONG' ? 'Còn trống' : sl.trangThai === 'DA_DAT' ? 'Đã đặt' : 'Khóa';
+            return `
+              <button type="button" class="slot-btn ${cls}" data-id="${sl.id}" ${dis ? 'disabled' : ''}>
+                <span>${UI.esc(sl.gioBatDau)}</span>
+                <small>${text}</small>
+              </button>
+            `;
+          }).join('');
+
+          slotsBox.querySelectorAll('.slot-btn:not(:disabled)').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedSlotId = Number(btn.dataset.id);
+              slotsBox.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+              btn.classList.add('selected');
+              updateSummary();
+            });
+          });
+          updateSummary();
+        } catch (err) {
+          UI.showApiError('book-alert', null, err);
+        }
+      }
+
+      bookBtn.addEventListener('click', async () => {
+        UI.showAlert('book-alert', '', '');
+        document.getElementById('booking-success-card').style.display = 'none';
+        if (!selectedSlotId) {
+          UI.showAlert('book-alert', 'error', 'Vui lòng chọn một khung giờ còn trống.');
+          return;
+        }
+        bookBtn.disabled = true;
+        try {
+          const created = await Api.patient.createAppointment({
+            khungGioId: selectedSlotId,
+            lyDoKham: lyDoEl.value.trim()
+          });
+          UI.showAlert('book-alert', 'success', `Đặt lịch thành công! Mã lịch của bạn là ${created.maLich}.`);
+          document.getElementById('booked-code').textContent = created.maLich;
+          document.getElementById('booking-success-card').style.display = 'block';
+          lyDoEl.value = '';
+          selectedSlotId = null;
+          await loadSlots();
+        } catch (err) {
+          UI.showApiError('book-alert', null, err);
+          await loadSlots();
+        } finally {
+          bookBtn.disabled = false;
+        }
+      });
+
+      ckSelect.addEventListener('change', () => { selectedSlotId = null; loadDoctors(); });
+      docSelect.addEventListener('change', () => { selectedSlotId = null; loadSlots(); });
+      dateInput.addEventListener('change', () => { selectedSlotId = null; loadSlots(); });
+
+      await loadSpecialties();
+      await loadDoctors(params.get('bacSiId'));
+    })();
+  </script>
+</body>
+</html>
