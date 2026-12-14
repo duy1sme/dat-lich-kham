@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ bệnh nhân · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Hồ sơ cá nhân (F02)</h1>
+        <p class="subtitle">Cập nhật thông tin liên hệ, BHYT và tiền sử bệnh để bác sĩ nắm rõ khi khám.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:760px;">
+      <div id="profile-alert" class="alert" role="status"></div>
+
+      <form id="profile-form" novalidate>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="hoTen">Họ và tên *</label>
+            <input id="hoTen" name="hoTen" type="text" required>
+            <div class="field-error" data-error-for="hoTen"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email (không thể đổi)</label>
+            <input id="email" name="email" type="email" readonly>
+          </div>
+
+          <div class="form-group">
+            <label for="soDienThoai">Số điện thoại</label>
+            <input id="soDienThoai" name="soDienThoai" type="tel" placeholder="0901234567">
+            <div class="field-error" data-error-for="soDienThoai"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="ngaySinh">Ngày sinh</label>
+            <input id="ngaySinh" name="ngaySinh" type="date">
+          </div>
+
+          <div class="form-group">
+            <label for="gioiTinh">Giới tính</label>
+            <select id="gioiTinh" name="gioiTinh">
+              <option value="NAM">Nam</option>
+              <option value="NU">Nữ</option>
+              <option value="KHAC">Khác</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="soBhyt">Số thẻ BHYT</label>
+            <input id="soBhyt" name="soBhyt" type="text" placeholder="DN4010123456789">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="diaChi">Địa chỉ</label>
+          <input id="diaChi" name="diaChi" type="text" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành">
+        </div>
+
+        <div class="form-group">
+          <label for="tienSuBenh">Tiền sử bệnh / Dị ứng</label>
+          <textarea id="tienSuBenh" name="tienSuBenh" placeholder="Ví dụ: Dị ứng penicillin, tăng huyết áp…"></textarea>
+        </div>
+
+        <button type="submit" id="btn-save">Lưu hồ sơ</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      const user = await UI.initPage({ root: '..', activeNav: 'patient-profile', allowedRoles: ['BENH_NHAN'] });
+      if (!user) return;
+
+      const form = document.getElementById('profile-form');
+      const btn = document.getElementById('btn-save');
+
+      async function loadProfile() {
+        try {
+          const p = await Api.patient.getProfile();
+          form.hoTen.value = p.hoTen || '';
+          form.email.value = p.email || '';
+          form.soDienThoai.value = p.soDienThoai || '';
+          form.ngaySinh.value = p.ngaySinh || '';
+          form.gioiTinh.value = p.gioiTinh || 'NAM';
+          form.soBhyt.value = p.soBhyt || '';
+          form.diaChi.value = p.diaChi || '';
+          form.tienSuBenh.value = p.tienSuBenh || '';
+        } catch (err) {
+          UI.showApiError('profile-alert', form, err);
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(form);
+        UI.showAlert('profile-alert', '', '');
+
+        const payload = {
+          hoTen: form.hoTen.value.trim(),
+          soDienThoai: form.soDienThoai.value.trim(),
+          ngaySinh: form.ngaySinh.value,
+          gioiTinh: form.gioiTinh.value,
+          diaChi: form.diaChi.value.trim(),
+          soBhyt: form.soBhyt.value.trim(),
+          tienSuBenh: form.tienSuBenh.value.trim()
+        };
+
+        if (payload.soDienThoai && !/^0\d{9,10}$/.test(payload.soDienThoai)) {
+          UI.applyFieldErrors(form, { soDienThoai: 'Vui lòng kiểm tra số điện thoại.' });
+          UI.showAlert('profile-alert', 'error', 'Vui lòng kiểm tra số điện thoại.');
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          await Api.patient.updateProfile(payload);
+          UI.showAlert('profile-alert', 'success', 'Đã lưu hồ sơ bệnh nhân thành công.');
+        } catch (err) {
+          UI.showApiError('profile-alert', form, err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      await loadProfile();
+    })();
+  </script>
+</body>
+</html>

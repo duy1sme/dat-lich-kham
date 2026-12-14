@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch của tôi · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Lịch khám của tôi</h1>
+        <p class="subtitle">Theo dõi trạng thái, đổi/hủy lịch, xem kết quả khám và gửi đánh giá.</p>
+      </div>
+      <a class="btn" href="index.html">+ Đặt lịch mới</a>
+    </div>
+
+    <div id="appts-alert" class="alert" role="status"></div>
+
+    <div class="tabs" id="status-tabs">
+      <button type="button" class="tab-btn active" data-status="">Tất cả</button>
+      <button type="button" class="tab-btn" data-status="CHO_XAC_NHAN">Chờ xác nhận</button>
+      <button type="button" class="tab-btn" data-status="DA_XAC_NHAN">Đã xác nhận</button>
+      <button type="button" class="tab-btn" data-status="DA_CHECK_IN">Đã check-in</button>
+      <button type="button" class="tab-btn" data-status="HOAN_THANH">Hoàn thành</button>
+      <button type="button" class="tab-btn" data-status="DA_HUY">Đã hủy</button>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Danh sách lịch hẹn (F06)</h2>
+        <div id="appts-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Chi tiết lịch hẹn</h2>
+        <div id="appt-detail-empty" class="empty-state">Chọn một lịch hẹn bên trái để xem chi tiết và thao tác.</div>
+        <div id="appt-detail" style="display:none;"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Đổi lịch -->
+  <div class="modal-backdrop" id="modal-reschedule">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Đổi lịch khám (F05)</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-reschedule">&times;</button>
+      </div>
+      <div id="resched-alert" class="alert" role="status"></div>
+      <div class="form-group">
+        <label for="rs-date">Ngày khám mới</label>
+        <input id="rs-date" type="date">
+      </div>
+      <div class="form-group">
+        <label>Khung giờ trống của bác sĩ</label>
+        <div id="rs-slots" class="slots-grid"></div>
+      </div>
+      <div class="actions-row" style="justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn-light" data-close-modal="modal-reschedule">Đóng</button>
+        <button type="button" id="btn-submit-resched">Xác nhận đổi lịch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hủy lịch -->
+  <div class="modal-backdrop" id="modal-cancel">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Hủy lịch khám (F05)</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-cancel">&times;</button>
+      </div>
+      <div id="cancel-alert" class="alert" role="status"></div>
+      <p class="subtitle" style="margin-bottom:12px;">Chỉ được hủy trước giờ khám ít nhất 2 giờ.</p>
+      <div class="form-group">
+        <label for="cancel-reason">Lý do hủy</label>
+        <textarea id="cancel-reason" placeholder="Ví dụ: Bận việc đột xuất"></textarea>
+      </div>
+      <div class="actions-row" style="justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn-light" data-close-modal="modal-cancel">Quay lại</button>
+        <button type="button" class="btn-danger" id="btn-submit-cancel">Xác nhận hủy lịch</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      const user = await UI.initPage({ root: '..', activeNav: 'patient-list', allowedRoles: ['BENH_NHAN'] });
+      if (!user) return;
+
+      let statusFilter = '';
+      let appointments = [];
+      let selectedId = null;
+      let reschedTarget = null;
+      let reschedSlotId = null;
+      let cancelTargetId = null;
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close-modal]').forEach(el => {
+        el.addEventListener('click', () => closeModal(el.dataset.closeModal));
+      });
+
+      async function loadAppointments() {
+        try {
+          appointments = await Api.patient.myAppointments(statusFilter);
+          renderList();
+          if (appointments.length) {
+            if (!selectedId || !appointments.some(a => a.id === selectedId)) {
+              selectedId = appointments[0].id;
+            }
+            renderDetail();
+          } else {
+            selectedId = null;
+            document.getElementById('appt-detail').style.display = 'none';
+            document.getElementById('appt-detail-empty').style.display = 'block';
+          }
+        } catch (err) {
+          UI.showApiError('appts-alert', null, err);
+        }
+      }
+
+      function renderList() {
+        const container = document.getElementById('appts-list');
+        if (!appointments.length) {
+          container.innerHTML = '<div class="empty-state">Chưa có lịch hẹn nào trong mục này.</div>';
+          return;
+        }
+        container.innerHTML = `
+          <table class="list-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Bác sĩ / Mã</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${appointments.map(a => `
+                <tr class="selectable ${a.id === selectedId ? 'selected' : ''}" data-id="${a.id}">
+                  <td>
+                    <strong>${UI.esc(a.gioBatDau)}</strong>
+                    <small style="display:block;color:var(--text-muted);">${UI.formatDateVi(a.ngay)}</small>
+                  </td>
+                  <td>
+                    <strong>${UI.esc(a.bacSi)}</strong>
+                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(a.phongKham)}</small>
+                  </td>
+                  <td>${UI.statusBadge(a.trangThai)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        container.querySelectorAll('tr[data-id]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectedId = Number(tr.dataset.id);
+            renderList();
+            renderDetail();
+          });
+        });
+      }
+
+      function renderDetail() {
+        const a = appointments.find(x => x.id === selectedId);
+        if (!a) return;
+        document.getElementById('appt-detail-empty').style.display = 'none';
+        const box = document.getElementById('appt-detail');
+        box.style.display = 'block';
+
+        const canModify = ['CHO_XAC_NHAN', 'DA_XAC_NHAN'].includes(a.trangThai);
+        const canReview = a.trangThai === 'HOAN_THANH' && !a.daDanhGia;
+
+        box.innerHTML = `
+          <div class="actions-row" style="justify-content:space-between;margin-bottom:10px;">
+            ${UI.statusBadge(a.trangThai)}
+            ${a.soThuTu != null ? `<span class="queue-num">STT ${a.soThuTu}</span>` : ''}
+          </div>
+          <h3>${UI.esc(a.bacSi)}</h3>
+          <small style="color:var(--text-muted);">${UI.esc(a.chuyenKhoa || '')} · Mã lịch ${UI.esc(a.maLich)}</small>
+
+          <div style="margin-top:14px;">
+            <div class="detail-row"><small>Ngày khám</small><strong>${UI.formatDateVi(a.ngay)}</strong></div>
+            <div class="detail-row"><small>Khung giờ</small><strong>${UI.esc(a.gioBatDau)} – ${UI.esc(a.gioKetThuc || '')}</strong></div>
+            <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(a.phongKham)}</strong></div>
+            <div class="detail-row"><small>Lý do khám</small><strong>${UI.esc(a.lyDoKham || '—')}</strong></div>
+            ${a.lyDoHuy ? `<div class="detail-row"><small>Lý do hủy</small><strong>${UI.esc(a.lyDoHuy)}</strong></div>` : ''}
+          </div>
+
+          ${a.ketQua ? `
+            <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--primary-soft);">
+              <strong>Kết quả khám bệnh</strong>
+              <div class="detail-row"><small>Triệu chứng</small><strong>${UI.esc(a.ketQua.trieuChung || '—')}</strong></div>
+              <div class="detail-row"><small>Chẩn đoán</small><strong>${UI.esc(a.ketQua.chanDoan)}</strong></div>
+              <div class="detail-row"><small>Chỉ định</small><strong>${UI.esc(a.ketQua.chiDinh || '—')}</strong></div>
+              <div class="detail-row"><small>Ghi chú</small><strong>${UI.esc(a.ketQua.ghiChu || '—')}</strong></div>
+            </div>
+          ` : ''}
+
+          <div class="actions-row" style="margin-top:18px;">
+            ${canModify ? `<button type="button" class="btn-light" id="btn-open-resched">Đổi lịch</button>` : ''}
+            ${canModify ? `<button type="button" class="btn-danger" id="btn-open-cancel">Hủy lịch</button>` : ''}
+            ${canReview ? `<a class="btn" href="../review/index.html?lichHenId=${a.id}">Đánh giá lượt khám</a>` : ''}
+            ${a.daDanhGia ? `<span class="badge badge-green">Đã đánh giá</span>` : ''}
+          </div>
+        `;
+
+        const resBtn = document.getElementById('btn-open-resched');
+        if (resBtn) resBtn.addEventListener('click', () => openReschedule(a));
+
+        const canBtn = document.getElementById('btn-open-cancel');
+        if (canBtn) canBtn.addEventListener('click', () => {
+          cancelTargetId = a.id;
+          document.getElementById('cancel-reason').value = '';
+          UI.showAlert('cancel-alert', '', '');
+          openModal('modal-cancel');
+        });
+      }
+
+      async function openReschedule(a) {
+        reschedTarget = a;
+        reschedSlotId = null;
+        UI.showAlert('resched-alert', '', '');
+        const rsDate = document.getElementById('rs-date');
+        rsDate.min = UI.todayIso();
+        rsDate.value = a.ngay >= UI.todayIso() ? a.ngay : UI.todayIso();
+        openModal('modal-reschedule');
+        await loadReschedSlots();
+      }
+
+      async function loadReschedSlots() {
+        const container = document.getElementById('rs-slots');
+        container.innerHTML = '<small>Đang tải…</small>';
+        reschedSlotId = null;
+        try {
+          const slots = await Api.public.slots(reschedTarget.bacSiId, document.getElementById('rs-date').value);
+          const freeSlots = slots.filter(s => s.trangThai === 'TRONG');
+          if (!freeSlots.length) {
+            container.innerHTML = '<small style="color:var(--text-muted);">Không còn khung giờ trống trong ngày này.</small>';
+            return;
+          }
+          container.innerHTML = freeSlots.map(s => `
+            <button type="button" class="slot-btn" data-slot-id="${s.id}">
+              <span>${UI.esc(s.gioBatDau)}</span>
+              <small>${UI.esc(s.gioKetThuc)}</small>
+            </button>
+          `).join('');
+          container.querySelectorAll('.slot-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              reschedSlotId = Number(b.dataset.slotId);
+              container.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
+              b.classList.add('selected');
+            });
+          });
+        } catch (err) {
+          container.innerHTML = '';
+          UI.showApiError('resched-alert', null, err);
+        }
+      }
+
+      document.getElementById('rs-date').addEventListener('change', loadReschedSlots);
+
+      document.getElementById('btn-submit-resched').addEventListener('click', async () => {
+        if (!reschedSlotId) {
+          UI.showAlert('resched-alert', 'error', 'Vui lòng chọn khung giờ mới.');
+          return;
+        }
+        try {
+          const updated = await Api.patient.rescheduleAppointment(reschedTarget.id, reschedSlotId);
+          closeModal('modal-reschedule');
+          selectedId = updated.id;
+          UI.showAlert('appts-alert', 'success', `Đã đổi sang lịch mới ${updated.maLich} (${UI.formatDateVi(updated.ngay)} ${updated.gioBatDau}).`);
+          await loadAppointments();
+        } catch (err) {
+          UI.showApiError('resched-alert', null, err);
+        }
+      });
+
+      document.getElementById('btn-submit-cancel').addEventListener('click', async () => {
+        try {
+          await Api.patient.cancelAppointment(cancelTargetId, document.getElementById('cancel-reason').value.trim());
+          closeModal('modal-cancel');
+          UI.showAlert('appts-alert', 'success', 'Đã hủy lịch hẹn thành công.');
+          await loadAppointments();
+        } catch (err) {
+          UI.showApiError('cancel-alert', null, err);
+        }
+      });
+
+      document.querySelectorAll('#status-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#status-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          statusFilter = btn.dataset.status;
+          loadAppointments();
+        });
+      });
+
+      await loadAppointments();
+    })();
+  </script>
+</body>
+</html>
