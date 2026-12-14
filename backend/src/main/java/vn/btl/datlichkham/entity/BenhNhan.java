@@ -4,18 +4,36 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 
-/** Bang benh_nhan (F02). Khoa chinh chinh la id cua tai_khoan (quan he 1-1). */
+/**
+ * Ho so benh nhan (F02, F10). Co id rieng:
+ * khach khong hen (F10) co ho so nhung chua co tai khoan (taiKhoanId = null).
+ */
 @Entity
 @Table(name = "benh_nhan")
 public class BenhNhan {
 
     @Id
-    @Column(name = "tai_khoan_id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "tai_khoan_id", unique = true)
     private Long taiKhoanId;
+
+    @Column(name = "ho_ten", nullable = false, length = 100)
+    private String hoTen;
+
+    @Column(name = "so_dien_thoai", length = 15)
+    private String soDienThoai;
+
+    @Column(name = "email", length = 100)
+    private String email;
 
     @Column(name = "ngay_sinh")
     private LocalDate ngaySinh;
@@ -33,11 +51,15 @@ public class BenhNhan {
     @Column(name = "tien_su_benh", columnDefinition = "TEXT")
     private String tienSuBenh;
 
-    protected BenhNhan() { }
-
-    public BenhNhan(Long taiKhoanId) { this.taiKhoanId = taiKhoanId; }
-
+    public Long getId() { return id; }
     public Long getTaiKhoanId() { return taiKhoanId; }
+    public void setTaiKhoanId(Long taiKhoanId) { this.taiKhoanId = taiKhoanId; }
+    public String getHoTen() { return hoTen; }
+    public void setHoTen(String hoTen) { this.hoTen = hoTen; }
+    public String getSoDienThoai() { return soDienThoai; }
+    public void setSoDienThoai(String soDienThoai) { this.soDienThoai = soDienThoai; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
     public LocalDate getNgaySinh() { return ngaySinh; }
     public void setNgaySinh(LocalDate ngaySinh) { this.ngaySinh = ngaySinh; }
     public GioiTinh getGioiTinh() { return gioiTinh; }

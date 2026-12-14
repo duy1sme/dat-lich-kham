@@ -1,0 +1,12 @@
+# Sao chep file nay thanh application-local.properties (cung thu muc backend/) roi sua mat khau.
+# application-local.properties da nam trong .gitignore: KHONG commit file do.
+spring.datasource.username=root
+spring.datasource.password=DOI_THANH_MAT_KHAU_MYSQL_CUA_BAN
+
+# Tuy chon: gui email that (F07). Bo trong thi email chi ghi ra log.
+# spring.mail.host=smtp.gmail.com
+# spring.mail.port=587
+# spring.mail.username=
+# spring.mail.password=
+# spring.mail.properties.mail.smtp.auth=true
+# spring.mail.properties.mail.smtp.starttls.enable=true
