@@ -38,12 +38,12 @@ Chọn ngày và ca, đối chiếu số thứ tự. Mở đúng lượt đã ch
 
 Mở lịch sử, xem kết quả của lượt đã hoàn thành. Chọn Đánh giá, chọn số sao, nhập nhận xét nếu muốn và gửi một lần.
 
-[Mở mẫu](../frontend/review/index.html)
+[Mở mẫu đánh giá](wireframe/thiet-ke/review.html)
 
 ![Phác thảo Đánh giá sau khám](wireframe/review.png)
 
 
 ## Mở và đối chiếu bản tĩnh
 
-- Mở `index.html` tại các liên kết mẫu và thử bố cục ở cửa sổ rộng và hẹp. Các trường nhập và nút trong mẫu minh họa bố cục, thông báo và điểm bàn giao cho TV3.
-- Các thao tác lưu, email, chống trùng, xác nhận và phân quyền cần được kiểm tra lại trên bản tích hợp. Xem [bảng đối chiếu](doi-chieu.md) và [tiêu chí chấp nhận](acceptance.md).
+- Mở các tệp HTML tại những liên kết mẫu và thử bố cục ở cửa sổ rộng và hẹp. Các trường nhập và nút trong mẫu minh họa bố cục, thông báo và điểm bàn giao cho TV3.
+- Các thao tác lưu, email, chống trùng, xác nhận và phân quyền cần được kiểm tra lại trên bản tích hợp. Xem [ma trận truy vết](RTM.md) và [tiêu chí chấp nhận](acceptance.md).

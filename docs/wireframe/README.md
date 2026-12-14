@@ -1,6 +1,6 @@
 # Bản mẫu và câu báo lỗi
 
-Mở index.html trong từng thư mục. Màn hình quản trị và đánh giá dùng trực tiếp bản HTML trong frontend. F07 chạy nền. TV3 gắn sự kiện theo data-action, đặt thông báo vào msg-Fxx. Tên trường chỉ dùng cho giao diện, đối chiếu docs/api.md của TV2 trước khi tích hợp.
+Mở [hướng dẫn theo vai trò](../huong-dan.md) để xem từng mẫu HTML. F07 chạy nền. TV3 gắn sự kiện theo data-action, đặt thông báo vào msg-Fxx. Tên trường cần được đối chiếu với tài liệu API của TV2 trước khi tích hợp.
 
 | Mã | Tình huống | Nội dung hiển thị |
 |---|---|---|
