@@ -152,7 +152,7 @@
                   </td>
                   <td>
                     <strong>${UI.esc(a.bacSi)}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(a.phongKham)}</small>
+                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(UI.roomName(a))}</small>
                   </td>
                   <td>${UI.statusBadge(a.trangThai)}</td>
                 </tr>
@@ -190,20 +190,12 @@
           <div style="margin-top:14px;">
             <div class="detail-row"><small>Ngày khám</small><strong>${UI.formatDateVi(a.ngay)}</strong></div>
             <div class="detail-row"><small>Khung giờ</small><strong>${UI.esc(a.gioBatDau)} – ${UI.esc(a.gioKetThuc || '')}</strong></div>
-            <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(a.phongKham)}</strong></div>
+            <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(UI.roomName(a))}</strong></div>
             <div class="detail-row"><small>Lý do khám</small><strong>${UI.esc(a.lyDoKham || '—')}</strong></div>
             ${a.lyDoHuy ? `<div class="detail-row"><small>Lý do hủy</small><strong>${UI.esc(a.lyDoHuy)}</strong></div>` : ''}
           </div>
 
-          ${a.ketQua ? `
-            <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--primary-soft);">
-              <strong>Kết quả khám bệnh</strong>
-              <div class="detail-row"><small>Triệu chứng</small><strong>${UI.esc(a.ketQua.trieuChung || '—')}</strong></div>
-              <div class="detail-row"><small>Chẩn đoán</small><strong>${UI.esc(a.ketQua.chanDoan)}</strong></div>
-              <div class="detail-row"><small>Chỉ định</small><strong>${UI.esc(a.ketQua.chiDinh || '—')}</strong></div>
-              <div class="detail-row"><small>Ghi chú</small><strong>${UI.esc(a.ketQua.ghiChu || '—')}</strong></div>
-            </div>
-          ` : ''}
+          ${UI.renderResultHtml(a.ketQua, 'Kết quả khám bệnh')}
 
           <div class="actions-row" style="margin-top:18px;">
             ${canModify ? `<button type="button" class="btn-light" id="btn-open-resched">Đổi lịch</button>` : ''}
@@ -277,7 +269,7 @@
           const updated = await Api.patient.rescheduleAppointment(reschedTarget.id, reschedSlotId);
           closeModal('modal-reschedule');
           selectedId = updated.id;
-          UI.showAlert('appts-alert', 'success', `Đã đổi sang lịch mới ${updated.maLich} (${UI.formatDateVi(updated.ngay)} ${updated.gioBatDau}).`);
+          UI.showAlert('appts-alert', 'success', `Đã đổi lịch ${updated.maLich} sang ${UI.formatDateVi(updated.ngay)} ${updated.gioBatDau} (Chờ xác nhận).`);
           await loadAppointments();
         } catch (err) {
           UI.showApiError('resched-alert', null, err);

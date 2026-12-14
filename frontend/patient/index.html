@@ -129,9 +129,9 @@
         const doc = doctors.find(d => d.id === Number(docSelect.value));
         const slot = currentSlots.find(s => s.id === selectedSlotId && s.trangThai === 'TRONG');
         document.getElementById('sum-doc').textContent = doc ? UI.formatDoctorName(doc.hocVi, doc.hoTen) : '—';
-        document.getElementById('sum-ck').textContent = doc ? `${doc.chuyenKhoa} · ★ ${doc.diemDanhGia || '—'} (${doc.soDanhGia})` : '—';
+        document.getElementById('sum-ck').textContent = doc ? `${doc.chuyenKhoa}${doc.ma ? ' · ' + doc.ma : ''}` : '—';
         document.getElementById('sum-icon').textContent = doc ? doc.hoTen.split(/\s+/).pop().charAt(0).toUpperCase() : 'BS';
-        document.getElementById('sum-room').textContent = doc ? (doc.phongKham || '—') : '—';
+        document.getElementById('sum-room').textContent = slot ? (slot.phong || '—') : 'Theo ca chọn';
         document.getElementById('sum-date').textContent = UI.formatDateVi(dateInput.value);
         document.getElementById('sum-slot').textContent = slot ? `${slot.gioBatDau} – ${slot.gioKetThuc}` : 'Chưa chọn';
       }
@@ -159,7 +159,7 @@
         doctors.forEach(d => {
           const o = document.createElement('option');
           o.value = d.id;
-          o.textContent = `${d.hoTen} (${d.chuyenKhoa} · ${d.phongKham})`;
+          o.textContent = `${d.hoTen} (${d.chuyenKhoa})`;
           docSelect.appendChild(o);
         });
         if (preferredDocId && doctors.some(d => d.id === Number(preferredDocId))) {
@@ -190,12 +190,12 @@
           }
           slotsBox.innerHTML = currentSlots.map(sl => {
             const dis = sl.trangThai !== 'TRONG';
-            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : sl.trangThai === 'KHOA' ? 'locked' : (selectedSlotId === sl.id ? 'selected' : '');
-            const text = sl.trangThai === 'TRONG' ? 'Còn trống' : sl.trangThai === 'DA_DAT' ? 'Đã đặt' : 'Khóa';
+            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : (selectedSlotId === sl.id ? 'selected' : '');
+            const text = sl.trangThai === 'TRONG' ? (sl.phong || 'Còn trống') : 'Đã đặt';
             return `
               <button type="button" class="slot-btn ${cls}" data-id="${sl.id}" ${dis ? 'disabled' : ''}>
                 <span>${UI.esc(sl.gioBatDau)}</span>
-                <small>${text}</small>
+                <small>${UI.esc(text)}</small>
               </button>
             `;
           }).join('');

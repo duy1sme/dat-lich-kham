@@ -135,7 +135,12 @@
           visits = await Api.doctor.schedule(document.getElementById('doc-date').value);
           renderSchedule();
         } catch (err) {
-          UI.showApiError('doc-alert', null, err);
+          if (err && err.status === 404) {
+            scoreEl.textContent = 'Chờ TV5 (F19)';
+            box.innerHTML = '<div class="empty-state">Chức năng đánh giá (F19) đang chờ TV5 hoàn thiện ở Backend.</div>';
+          } else {
+            UI.showApiError('doc-alert', null, err);
+          }
         }
       }
 
@@ -148,7 +153,7 @@
           return;
         }
         if (!selectedId || !visits.some(v => v.id === selectedId)) {
-          const next = visits.find(v => ['DANG_KHAM', 'DA_CHECK_IN'].includes(v.trangThai)) || visits[0];
+          const next = visits.find(v => v.trangThai === 'DA_CHECK_IN') || visits[0];
           selectedId = next.id;
         }
 
@@ -164,8 +169,8 @@
                       : `<strong>${UI.esc(v.gioBatDau)}</strong><small style="display:block;color:var(--text-muted);margin-top:2px;">Chưa cấp số</small>`}
                   </td>
                   <td>
-                    <strong>${UI.esc(v.hoTen)}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(v.maLich)}</small>
+                    <strong>${UI.esc(UI.patientName(v))}</strong>
+                    <small style="display:block;color:var(--text-muted);">${UI.esc(v.maLich)} · ${UI.esc(UI.roomName(v))}</small>
                   </td>
                   <td>${UI.statusBadge(v.trangThai)}</td>
                 </tr>
@@ -191,16 +196,16 @@
         box.style.display = 'block';
 
         const isCheckedIn = v.trangThai === 'DA_CHECK_IN';
-        const isInExam = v.trangThai === 'DANG_KHAM';
         const isDone = v.trangThai === 'HOAN_THANH';
+        const pName = UI.patientName(v);
 
         box.innerHTML = `
           <div class="actions-row" style="justify-content:space-between;margin-bottom:10px;">
             ${UI.statusBadge(v.trangThai)}
             ${v.soThuTu != null ? `<span class="queue-num">STT ${v.soThuTu}</span>` : ''}
           </div>
-          <h3>${UI.esc(v.hoTen)}</h3>
-          <small style="color:var(--text-muted);">${UI.esc(v.maLich)} · ${UI.formatDateVi(v.ngay)} ${UI.esc(v.gioBatDau)}–${UI.esc(v.gioKetThuc || '')}</small>
+          <h3>${UI.esc(pName)}</h3>
+          <small style="color:var(--text-muted);">${UI.esc(v.maLich)} · ${UI.formatDateVi(v.ngay)} ${UI.esc(v.gioBatDau)}–${UI.esc(v.gioKetThuc || '')} · ${UI.esc(UI.roomName(v))}</small>
           <div class="detail-row" style="margin-top:10px;">
             <small>Lý do khám</small>
             <strong>${UI.esc(v.lyDoKham || '—')}</strong>
@@ -208,42 +213,46 @@
 
           ${isCheckedIn ? `
             <div style="margin-top:16px;">
-              <button type="button" id="btn-start-visit" class="btn-block">Gọi khám (Bắt đầu) · F12</button>
+              <button type="button" id="btn-start-visit" class="btn-light btn-block">Mở lượt khám (UC12) · Kiểm tra sẵn sàng</button>
             </div>
-          ` : ''}
-
-          ${(isInExam || isCheckedIn) ? `
             <form id="result-form" novalidate style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
-              <h3>Phiếu kết quả khám (F13)</h3>
-              <div class="form-group">
-                <label for="r-tc">Triệu chứng</label>
-                <textarea id="r-tc" name="trieuChung" style="min-height:60px;" placeholder="Ghi nhận triệu chứng lâm sàng…">${UI.esc(v.ketQua ? v.ketQua.trieuChung : '')}</textarea>
-              </div>
+              <h3>Phiếu kết quả khám (F12)</h3>
               <div class="form-group">
                 <label for="r-cd">Chẩn đoán *</label>
-                <textarea id="r-cd" name="chanDoan" style="min-height:68px;" placeholder="Nhập chẩn đoán bệnh…" required>${UI.esc(v.ketQua ? v.ketQua.chanDoan : '')}</textarea>
+                <textarea id="r-cd" name="chanDoan" style="min-height:68px;" placeholder="Nhập chẩn đoán bệnh…" required></textarea>
                 <div class="field-error" data-error-for="chanDoan"></div>
               </div>
               <div class="form-group">
-                <label for="r-chd">Chỉ định / Đơn thuốc</label>
-                <textarea id="r-chd" name="chiDinh" style="min-height:64px;" placeholder="Thuốc, xét nghiệm, hẹn tái khám…">${UI.esc(v.ketQua ? v.ketQua.chiDinh : '')}</textarea>
+                <label for="r-kq">Kết quả khám / Triệu chứng</label>
+                <textarea id="r-kq" name="ketQua" style="min-height:64px;" placeholder="Ghi nhận triệu chứng, kết quả thăm khám…"></textarea>
               </div>
               <div class="form-group">
-                <label for="r-gc">Ghi chú / Lời dặn</label>
-                <input id="r-gc" name="ghiChu" type="text" value="${UI.esc(v.ketQua ? v.ketQua.ghiChu : '')}" placeholder="Lời dặn cho bệnh nhân">
+                <label for="r-ld">Lời dặn / Đơn thuốc</label>
+                <textarea id="r-ld" name="loiDan" style="min-height:64px;" placeholder="Thuốc, kiêng khem, lưu ý tái khám…"></textarea>
               </div>
               <button type="submit" id="btn-save-result" class="btn-block">Lưu kết quả &amp; Hoàn thành</button>
             </form>
           ` : ''}
 
-          ${isDone && v.ketQua ? `
-            <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--primary-soft);">
-              <strong>Kết quả đã lưu</strong>
-              <div class="detail-row"><small>Triệu chứng</small><strong>${UI.esc(v.ketQua.trieuChung || '—')}</strong></div>
-              <div class="detail-row"><small>Chẩn đoán</small><strong>${UI.esc(v.ketQua.chanDoan)}</strong></div>
-              <div class="detail-row"><small>Chỉ định</small><strong>${UI.esc(v.ketQua.chiDinh || '—')}</strong></div>
-              <div class="detail-row"><small>Ghi chú</small><strong>${UI.esc(v.ketQua.ghiChu || '—')}</strong></div>
-            </div>
+          ${isDone ? UI.renderResultHtml(v.ketQua, 'Kết quả đã lưu') : ''}
+
+          ${isDone ? `
+            <form id="followup-form" novalidate style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+              <h3>Hẹn tái khám (F13)</h3>
+              <div class="form-group">
+                <label for="fu-date">Ngày tái khám (trong ca của bạn)</label>
+                <input id="fu-date" type="date" min="${UI.todayIso()}">
+              </div>
+              <div class="form-group">
+                <label>Khung giờ trống của bạn</label>
+                <div id="fu-slots" class="slots-grid"></div>
+              </div>
+              <div class="form-group">
+                <label for="fu-note">Ghi chú tái khám</label>
+                <input id="fu-note" type="text" placeholder="Ví dụ: Tái khám kiểm tra sau 7 ngày">
+              </div>
+              <button type="submit" class="btn-light btn-block">Đặt lịch tái khám</button>
+            </form>
           ` : ''}
         `;
 
@@ -252,8 +261,7 @@
           startBtn.addEventListener('click', async () => {
             try {
               await Api.doctor.startVisit(v.id);
-              UI.showAlert('doc-alert', 'success', `Đã gọi bệnh nhân ${v.hoTen} vào khám.`);
-              await loadSchedule();
+              UI.showAlert('doc-alert', 'success', `Đã xác minh lượt khám cho bệnh nhân ${pName}.`);
             } catch (err) { UI.showApiError('doc-alert', null, err); }
           });
         }
@@ -272,15 +280,76 @@
             }
             try {
               await Api.doctor.saveResult(v.id, {
-                trieuChung: resForm.trieuChung.value.trim(),
                 chanDoan,
-                chiDinh: resForm.chiDinh.value.trim(),
-                ghiChu: resForm.ghiChu.value.trim()
+                ketQua: resForm.ketQua.value.trim(),
+                loiDan: resForm.loiDan.value.trim()
               });
-              UI.showAlert('doc-alert', 'success', `Đã lưu kết quả khám cho ${v.hoTen}.`);
+              UI.showAlert('doc-alert', 'success', `Đã lưu kết quả khám cho ${pName}.`);
               await loadSchedule();
             } catch (err) {
               UI.showApiError('doc-alert', resForm, err);
+            }
+          });
+        }
+
+        const fuForm = document.getElementById('followup-form');
+        if (fuForm) {
+          const fuDate = document.getElementById('fu-date');
+          const fuSlots = document.getElementById('fu-slots');
+          let fuSlotId = null;
+          const tomorrowD = new Date();
+          tomorrowD.setDate(tomorrowD.getDate() + 1);
+          fuDate.value = `${tomorrowD.getFullYear()}-${String(tomorrowD.getMonth() + 1).padStart(2, '0')}-${String(tomorrowD.getDate()).padStart(2, '0')}`;
+
+          async function loadFollowUpSlots() {
+            fuSlotId = null;
+            fuSlots.innerHTML = '<small>Đang tải…</small>';
+            try {
+              const slots = await Api.public.slots(user.id, fuDate.value);
+              const free = slots.filter(s => s.trangThai === 'TRONG');
+              if (!free.length) {
+                fuSlots.innerHTML = '<small style="color:var(--text-muted);">Ngày này bạn không có khung trống.</small>';
+                return;
+              }
+              fuSlots.innerHTML = free.map(s => `
+                <button type="button" class="slot-btn" data-slot-id="${s.id}">
+                  <span>${UI.esc(s.gioBatDau)}</span>
+                  <small>${UI.esc(s.phong || 'Còn trống')}</small>
+                </button>
+              `).join('');
+              fuSlots.querySelectorAll('.slot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  fuSlotId = Number(btn.dataset.slotId);
+                  fuSlots.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                  btn.classList.add('selected');
+                });
+              });
+            } catch (err) {
+              fuSlots.innerHTML = '';
+              UI.showApiError('doc-alert', null, err);
+            }
+          }
+
+          fuDate.addEventListener('change', loadFollowUpSlots);
+          loadFollowUpSlots();
+
+          fuForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            UI.showAlert('doc-alert', '', '');
+            if (!fuSlotId) {
+              UI.showAlert('doc-alert', 'error', 'Vui lòng chọn khung giờ tái khám.');
+              return;
+            }
+            try {
+              const created = await Api.doctor.followUp(v.id, {
+                khungGioId: fuSlotId,
+                ghiChu: document.getElementById('fu-note').value.trim()
+              });
+              UI.showAlert('doc-alert', 'success', `Đã hẹn tái khám ${created.maLich} (${UI.formatDateVi(created.ngay)} ${created.gioBatDau}).`);
+              document.getElementById('fu-note').value = '';
+              await loadFollowUpSlots();
+            } catch (err) {
+              UI.showApiError('doc-alert', null, err);
             }
           });
         }
@@ -293,10 +362,10 @@
           manualShiftMode = false;
           document.getElementById('shift-select-group').style.display = 'block';
           document.getElementById('shift-manual-group').style.display = 'none';
-          const openShifts = shifts.filter(s => s.trangThai === 'MO');
+          const openShifts = shifts.filter(s => s.trangThai === 'DA_PHAN_CONG');
           sel.innerHTML = openShifts.length
-            ? openShifts.map(s => `<option value="${s.id}">#${s.id} · ${UI.formatDateVi(s.ngay)} (${s.gioBatDau}–${s.gioKetThuc})</option>`).join('')
-            : '<option value="">Không có ca đang mở</option>';
+            ? openShifts.map(s => `<option value="${s.id}">#${s.id} · ${UI.formatDateVi(s.ngay)} (${s.gioBatDau}–${s.gioKetThuc}) · ${UI.esc(s.phong || '')}</option>`).join('')
+            : '<option value="">Không có ca đã phân công</option>';
         } catch (_) {
           manualShiftMode = true;
           document.getElementById('shift-select-group').style.display = 'none';
@@ -309,18 +378,21 @@
           if (!reqs.length) {
             histBox.innerHTML = '<div class="empty-state">Chưa gửi yêu cầu báo bận nào.</div>';
           } else {
-            histBox.innerHTML = reqs.map(r => `
-              <div class="detail-row">
-                <div>
-                  <strong>${UI.formatDateVi(r.ngay)} · ${UI.esc(r.gioBatDau)}–${UI.esc(r.gioKetThuc)}</strong>
-                  <small style="display:block;">${UI.esc(r.lyDo)}</small>
+            histBox.innerHTML = reqs.map(r => {
+              const ca = r.caLam || {};
+              return `
+                <div class="detail-row">
+                  <div>
+                    <strong>${UI.formatDateVi(ca.ngay || r.ngay)} · ${UI.esc(ca.gioBatDau || r.gioBatDau)}–${UI.esc(ca.gioKetThuc || r.gioKetThuc)}</strong>
+                    <small style="display:block;">${UI.esc(r.lyDo)}${r.ghiChuDuyet ? ' · Ghi chú: ' + UI.esc(r.ghiChuDuyet) : ''}</small>
+                  </div>
+                  ${UI.statusBadge(r.trangThai)}
                 </div>
-                ${UI.statusBadge(r.trangThai)}
-              </div>
-            `).join('');
+              `;
+            }).join('');
           }
         } catch (_) {
-          histBox.innerHTML = '<div class="empty-state">Danh sách lịch sử báo bận sẽ hiện khi Backend hỗ trợ GET /api/bac-si/bao-ban.</div>';
+          histBox.innerHTML = '<div class="empty-state">Không tải được lịch sử báo bận.</div>';
         }
       }
 
@@ -367,7 +439,12 @@
             </div>
           `).join('');
         } catch (err) {
-          UI.showApiError('doc-alert', null, err);
+          if (err && err.status === 404) {
+            scoreEl.textContent = 'Chờ TV5 (F19)';
+            box.innerHTML = '<div class="empty-state">Chức năng đánh giá (F19) đang chờ TV5 hoàn thiện ở Backend.</div>';
+          } else {
+            UI.showApiError('doc-alert', null, err);
+          }
         }
       }
 

@@ -143,6 +143,7 @@
       health: () => request('GET', '/api/health'),
       specialties: () => request('GET', '/api/chuyen-khoa'),
       doctors: (filters) => request('GET', `/api/bac-si${buildQuery(filters)}`),
+      doctor: (id) => request('GET', `/api/bac-si/${id}`),
       slots: (doctorId, ngay) => request('GET', `/api/bac-si/${doctorId}/khung-gio${buildQuery({ ngay })}`),
       doctorReviews: (doctorId) => request('GET', `/api/bac-si/${doctorId}/danh-gia`)
     },
@@ -151,7 +152,9 @@
       register: (payload) => request('POST', '/api/auth/dang-ky', payload),
       login: (payload) => request('POST', '/api/auth/dang-nhap', payload),
       logout: () => request('POST', '/api/auth/dang-xuat'),
-      me: () => request('GET', '/api/auth/toi')
+      me: () => request('GET', '/api/auth/toi'),
+      forgotPassword: (payload) => request('POST', '/api/auth/quen-mat-khau', payload),
+      resetPassword: (payload) => request('POST', '/api/auth/dat-lai-mat-khau', payload)
     },
 
     patient: {
@@ -165,35 +168,53 @@
     },
 
     staff: {
+      searchPatients: (tuKhoa) => request('GET', `/api/le-tan/benh-nhan${buildQuery({ tuKhoa })}`),
+      createPatient: (payload) => request('POST', '/api/le-tan/benh-nhan', payload),
       appointments: (filters) => request('GET', `/api/le-tan/lich-hen${buildQuery(filters)}`),
-      confirm: (id) => request('POST', `/api/le-tan/lich-hen/${id}/xac-nhan`),
+      bookForPatient: (payload) => request('POST', '/api/le-tan/lich-hen', payload),
+      rescheduleForPatient: (id, khungGioMoiId) => request('PUT', `/api/le-tan/lich-hen/${id}/doi`, { khungGioMoiId }),
+      confirm: (id, phienBan) => request('POST', `/api/le-tan/lich-hen/${id}/xac-nhan`,
+        phienBan !== undefined && phienBan !== null ? { phienBan } : undefined),
       checkIn: (id) => request('POST', `/api/le-tan/lich-hen/${id}/check-in`),
+      createWalkIn: (payload) => request('POST', '/api/le-tan/khach-khong-hen', payload),
       queue: (filters) => request('GET', `/api/le-tan/hang-cho${buildQuery(filters)}`),
-      markAbsent: (id) => request('POST', `/api/le-tan/lich-hen/${id}/vang-mat`),
       cancel: (id, lyDo) => request('POST', `/api/le-tan/lich-hen/${id}/huy`, { lyDo }),
-      busyRequests: (trangThai) => request('GET', `/api/le-tan/bao-ban${buildQuery({ trangThai })}`),
-      processBusyRequest: (id, dongY) => request('POST', `/api/le-tan/bao-ban/${id}/xu-ly`, { dongY })
+      callList: (trangThai) => request('GET', `/api/le-tan/can-goi${buildQuery({ trangThai })}`),
+      saveCallResult: (id, payload) => request('POST', `/api/le-tan/can-goi/${id}`, payload)
     },
 
     doctor: {
-      schedule: (ngay) => request('GET', `/api/bac-si/lich-kham${buildQuery({ ngay })}`),
-      shifts: () => request('GET', '/api/bac-si/ca-lam'),
+      schedule: (params) => request('GET', `/api/bac-si/lich-kham${buildQuery(typeof params === 'string' ? { ngay: params } : params)}`),
+      shifts: (ngay) => request('GET', `/api/bac-si/ca-lam${buildQuery({ ngay })}`),
       busyRequests: () => request('GET', '/api/bac-si/bao-ban'),
       startVisit: (id) => request('POST', `/api/bac-si/lich-hen/${id}/bat-dau`),
       saveResult: (id, payload) => request('POST', `/api/bac-si/lich-hen/${id}/ket-qua`, payload),
+      followUp: (id, payload) => request('POST', `/api/bac-si/lich-hen/${id}/tai-kham`, payload),
       reportBusy: (caLamId, lyDo) => request('POST', '/api/bac-si/bao-ban', { caLamId, lyDo })
     },
 
     admin: {
-      shifts: (filters) => request('GET', `/api/quan-tri/ca-lam${buildQuery(filters)}`),
-      createShift: (payload) => request('POST', '/api/quan-tri/ca-lam', payload),
-      deleteShift: (id) => request('DELETE', `/api/quan-tri/ca-lam/${id}`),
-      shiftSlots: (id) => request('GET', `/api/quan-tri/ca-lam/${id}/khung-gio`),
-      toggleSlot: (id, trangThai) => request('PUT', `/api/quan-tri/khung-gio/${id}`, { trangThai }),
+      specialties: () => request('GET', '/api/quan-tri/chuyen-khoa'),
+      createSpecialty: (payload) => request('POST', '/api/quan-tri/chuyen-khoa', payload),
+      updateSpecialty: (id, payload) => request('PUT', `/api/quan-tri/chuyen-khoa/${id}`, payload),
+      rooms: () => request('GET', '/api/quan-tri/phong'),
+      createRoom: (payload) => request('POST', '/api/quan-tri/phong', payload),
+      updateRoom: (id, payload) => request('PUT', `/api/quan-tri/phong/${id}`, payload),
+      doctors: () => request('GET', '/api/quan-tri/bac-si'),
+      createDoctor: (payload) => request('POST', '/api/quan-tri/bac-si', payload),
+      updateDoctor: (id, payload) => request('PUT', `/api/quan-tri/bac-si/${id}`, payload),
       accounts: (vaiTro) => request('GET', `/api/quan-tri/tai-khoan${buildQuery({ vaiTro })}`),
       createAccount: (payload) => request('POST', '/api/quan-tri/tai-khoan', payload),
+      updateAccount: (id, payload) => request('PUT', `/api/quan-tri/tai-khoan/${id}`, payload),
       toggleAccount: (id, kichHoat) => request('PUT', `/api/quan-tri/tai-khoan/${id}/kich-hoat`, { kichHoat }),
-      createSpecialty: (payload) => request('POST', '/api/quan-tri/chuyen-khoa', payload)
+      previewShifts: (payload) => request('POST', '/api/quan-tri/ca-lam/xem-truoc', payload),
+      shifts: (filters) => request('GET', `/api/quan-tri/ca-lam${buildQuery(filters)}`),
+      createShift: (payload) => request('POST', '/api/quan-tri/ca-lam', payload),
+      shiftSlots: (id) => request('GET', `/api/quan-tri/ca-lam/${id}/khung-gio`),
+      assignShift: (id, payload) => request('PUT', `/api/quan-tri/ca-lam/${id}/phan-cong`, payload),
+      deleteShift: (id) => request('DELETE', `/api/quan-tri/ca-lam/${id}`),
+      busyRequests: (trangThai) => request('GET', `/api/quan-tri/bao-ban${buildQuery({ trangThai })}`),
+      approveBusyRequest: (id, payload) => request('POST', `/api/quan-tri/bao-ban/${id}/duyet`, payload)
     },
 
     review: {

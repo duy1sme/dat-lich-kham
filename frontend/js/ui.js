@@ -13,19 +13,21 @@
     CHO_XAC_NHAN: { label: 'Chờ xác nhận', cls: 'badge-amber' },
     DA_XAC_NHAN: { label: 'Đã xác nhận', cls: 'badge-blue' },
     DA_CHECK_IN: { label: 'Đã check-in', cls: 'badge-green' },
-    DANG_KHAM: { label: 'Đang khám', cls: 'badge-blue' },
     HOAN_THANH: { label: 'Hoàn thành', cls: 'badge-green' },
     DA_HUY: { label: 'Đã hủy', cls: 'badge-muted' },
     VANG_MAT: { label: 'Vắng mặt', cls: 'badge-danger' },
-    MO: { label: 'Đang mở', cls: 'badge-green' },
-    BAC_SI_BAN: { label: 'Bác sĩ bận', cls: 'badge-danger' },
-    DA_DONG: { label: 'Đã đóng', cls: 'badge-muted' },
+    CHUA_PHAN_CONG: { label: 'Chưa phân công', cls: 'badge-amber' },
+    DA_PHAN_CONG: { label: 'Đã phân công', cls: 'badge-green' },
+    NGUNG_NHAN: { label: 'Ngừng nhận', cls: 'badge-danger' },
     TRONG: { label: 'Còn trống', cls: 'badge-green' },
     DA_DAT: { label: 'Đã đặt', cls: 'badge-blue' },
-    KHOA: { label: 'Đã khóa', cls: 'badge-muted' },
-    CHO_XU_LY: { label: 'Chờ xử lý', cls: 'badge-amber' },
-    DA_XU_LY: { label: 'Đã duyệt', cls: 'badge-green' },
-    TU_CHOI: { label: 'Từ chối', cls: 'badge-muted' }
+    CHO_DUYET: { label: 'Chờ duyệt', cls: 'badge-amber' },
+    DA_DUYET: { label: 'Đã duyệt', cls: 'badge-green' },
+    TU_CHOI: { label: 'Từ chối', cls: 'badge-muted' },
+    CAN_GOI: { label: 'Cần gọi', cls: 'badge-amber' },
+    CHUA_LIEN_LAC_DUOC: { label: 'Chưa liên lạc được', cls: 'badge-danger' },
+    DA_LIEN_HE: { label: 'Đã liên hệ', cls: 'badge-green' },
+    DA_HUY_CHO_EMAIL: { label: 'Đã hủy (email)', cls: 'badge-muted' }
   };
 
   function esc(str) {
@@ -94,8 +96,9 @@
       case 'LE_TAN':
         return [
           { id: 'staff-main', label: 'Tiếp nhận & Lịch hẹn', href: `${p}staff/index.html` },
+          { id: 'staff-walkin', label: 'Khách không hẹn', href: `${p}staff/index.html#khong-hen` },
           { id: 'staff-queue', label: 'Hàng chờ', href: `${p}staff/index.html#hang-cho` },
-          { id: 'staff-busy', label: 'Báo bận cần xử lý', href: `${p}staff/index.html#bao-ban` }
+          { id: 'staff-call', label: 'Cần gọi báo bận', href: `${p}staff/index.html#can-goi` }
         ];
       case 'BAC_SI':
         return [
@@ -105,8 +108,10 @@
         ];
       case 'QUAN_TRI':
         return [
-          { id: 'admin-shifts', label: 'Quản lý ca & Khung giờ', href: `${p}admin/index.html` },
-          { id: 'admin-accounts', label: 'Tài khoản & Chuyên khoa', href: `${p}admin/index.html#tai-khoan` }
+          { id: 'admin-shifts', label: 'Ca làm & Phân công', href: `${p}admin/index.html` },
+          { id: 'admin-busy', label: 'Duyệt báo bận', href: `${p}admin/index.html#bao-ban` },
+          { id: 'admin-catalog', label: 'Phòng & Chuyên khoa', href: `${p}admin/index.html#danh-muc` },
+          { id: 'admin-accounts', label: 'Tài khoản & Bác sĩ', href: `${p}admin/index.html#tai-khoan` }
         ];
       default:
         return [{ id: 'home', label: 'Trang chủ', href: `${p}index.html` }];
@@ -294,11 +299,36 @@
     showAlert(alertId, 'error', msg);
   }
 
+  function patientName(a) {
+    return (a && (a.hoTenBenhNhan || a.hoTen)) || '';
+  }
+
+  function roomName(a) {
+    return (a && (a.phong || a.phongKham)) || '—';
+  }
+
+  function renderResultHtml(ketQua, title = 'Kết quả khám bệnh') {
+    if (!ketQua) return '';
+    const kq = ketQua.ketQua || ketQua.trieuChung || '—';
+    const ld = ketQua.loiDan || [ketQua.chiDinh, ketQua.ghiChu].filter(Boolean).join(' · ') || '—';
+    return `
+      <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--primary-soft);">
+        <strong>${esc(title)}</strong>
+        <div class="detail-row"><small>Chẩn đoán</small><strong>${esc(ketQua.chanDoan)}</strong></div>
+        <div class="detail-row"><small>Kết quả khám</small><strong>${esc(kq)}</strong></div>
+        <div class="detail-row"><small>Lời dặn</small><strong>${esc(ld)}</strong></div>
+      </div>
+    `;
+  }
+
   global.UI = {
     ROLE_LABELS,
     esc,
     statusBadge,
     formatDoctorName,
+    patientName,
+    roomName,
+    renderResultHtml,
     todayIso,
     formatDateVi,
     homeForRole,

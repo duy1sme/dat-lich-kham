@@ -123,7 +123,7 @@
         document.getElementById('rv-doc').textContent = appt.bacSi;
         document.getElementById('rv-ck').textContent = appt.chuyenKhoa || '';
         document.getElementById('rv-code').textContent = appt.maLich;
-        document.getElementById('rv-room').textContent = appt.phongKham || '—';
+        document.getElementById('rv-room').textContent = UI.roomName(appt);
         document.getElementById('rv-date').textContent = UI.formatDateVi(appt.ngay);
         document.getElementById('rv-time').textContent = `${appt.gioBatDau} – ${appt.gioKetThuc || ''}`;
       }
@@ -174,7 +174,11 @@
           document.getElementById('rev-comment').value = '';
           await loadAppointments();
         } catch (err) {
-          UI.showApiError('rev-alert', null, err);
+          if (err && err.status === 404) {
+            UI.showAlert('rev-alert', 'warn', 'Chức năng gửi đánh giá (F19) đang chờ TV5 hoàn thiện ở Backend.');
+          } else {
+            UI.showApiError('rev-alert', null, err);
+          }
           submitBtn.disabled = false;
         }
       });
