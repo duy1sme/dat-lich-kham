@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam shadowing false
+actor "Bệnh nhân" as BN
+actor "Lễ tân" as LT
+actor "Bác sĩ" as BS
+actor "Quản trị viên" as QT
+rectangle "Hệ thống quản lý đặt lịch khám bệnh" {
+usecase "UC01a  Đăng ký tài khoản" as UC01a
+usecase "UC01b  Đăng nhập" as UC01b
+usecase "UC01c  Khôi phục mật khẩu" as UC01c
+usecase "UC02  Cập nhật hồ sơ" as UC02
+usecase "UC06  Xem lịch và kết quả" as UC06
+usecase "UC19  Đánh giá sau khám" as UC19
+}
+BN -- UC01a
+BN -- UC01b
+LT -- UC01b
+QT -- UC01b
+BS -- UC01b
+BN -- UC01c
+LT -- UC01c
+QT -- UC01c
+BS -- UC01c
+BN -- UC02
+BN -- UC06
+BN -- UC19
+@enduml

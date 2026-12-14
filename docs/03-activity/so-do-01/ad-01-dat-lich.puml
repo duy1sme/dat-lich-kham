@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+|Bệnh nhân / Lễ tân|
+start
+|Bệnh nhân / Lễ tân|
+:Chọn khoa, bác sĩ và ngày;
+|Hệ thống|
+:Liệt kê khung 30 phút còn trống;
+|Bệnh nhân / Lễ tân|
+:Chọn hồ sơ, giờ, nhập lý do và gửi;
+|Hệ thống|
+:Xét quyền, giờ chưa qua, hạn 30 ngày và trùng lịch BN;
+|Hệ thống|
+if (Đủ điều kiện?) then ([Không])
+:Báo lỗi, không tạo lịch;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Kiểm tra và giữ chỗ khi ghi;
+|Hệ thống|
+if (Giữ được chỗ?) then ([Không])
+:Báo hết chỗ, mời chọn lại;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Tạo một lịch Chờ xác nhận;
+stop
+@enduml

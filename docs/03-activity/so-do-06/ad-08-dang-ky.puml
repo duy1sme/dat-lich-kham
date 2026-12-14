@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+|Bệnh nhân|
+start
+|Bệnh nhân|
+:Mở đăng ký, nhập thông tin và gửi;
+|Hệ thống|
+:Kiểm tra dữ liệu và định danh;
+|Hệ thống|
+if (Hợp lệ và chưa dùng?) then ([Không])
+:Báo lỗi để sửa hoặc đăng nhập;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Tạo tài khoản bệnh nhân;
+|Hệ thống|
+:Báo đăng ký thành công;
+stop
+@enduml

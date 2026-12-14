@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+|Bác sĩ|
+start
+|Bác sĩ|
+:Chọn ngày và ca của mình;
+|Hệ thống|
+:Trả danh sách đúng ca;
+|Hệ thống|
+if (Có lượt đã check-in?) then ([Không])
+:Hiển thị danh sách chờ trống;
+stop
+else ([Có])
+endif
+|Bác sĩ|
+:Chọn lượt khám;
+|Hệ thống|
+if (Đúng bác sĩ?) then ([Không])
+:Từ chối mở lượt;
+stop
+else ([Có])
+endif
+|Bác sĩ|
+:Thực hiện khám, ghi chẩn đoán, kết quả và lời dặn;
+|Hệ thống|
+if (Lưu thành công?) then ([Không])
+:Báo lỗi, giữ Đã check-in;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Chuyển Hoàn thành;
+|Bác sĩ|
+if (Cần tái khám?) then ([Không])
+:Kết thúc theo dõi lượt này;
+stop
+else ([Có])
+endif
+|Bác sĩ|
+:Ghi nhận hẹn tái khám theo UC13;
+stop
+@enduml
