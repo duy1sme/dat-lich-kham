@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+|Bệnh nhân / Lễ tân|
+start
+|Bệnh nhân / Lễ tân|
+:Chọn lịch và xác nhận hủy;
+|Hệ thống|
+:Xét quyền, trạng thái và mốc ≥ 2 giờ của BN;
+|Hệ thống|
+if (Được hủy?) then ([Không])
+:Giữ nguyên lịch và báo lý do;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Chuyển Đã hủy và trả chỗ;
+|Hệ thống|
+:Thông báo hủy thành công;
+stop
+@enduml

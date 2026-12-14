@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam shadowing false
+actor "Bác sĩ" as B
+actor "Quản trị viên" as Q
+participant "Ứng dụng" as H
+participant "SMTP" as M
+actor "Lễ tân" as L
+B -> H : Gửi báo bận cho ca được phân công
+H -> Q : Ca và lịch liên quan
+Q -> H : Quyết định xét duyệt
+alt Từ chối
+H --> B : Giữ nguyên ca và lịch
+else Duyệt
+loop Mỗi lịch chịu ảnh hưởng
+alt Báo trước từ 24 giờ
+H -> M : Hủy lịch, gửi thư mời đặt lại
+M --> H : Kết quả gửi
+else Dưới 24 giờ
+H -> L : Yêu cầu gọi xin lỗi và hẹn lại
+L --> H : Kết quả liên hệ
+end
+end
+end
+
+@enduml

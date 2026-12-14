@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+|Quản trị viên|
+start
+|Quản trị viên|
+:Chọn mẫu tuần, ngày và giờ áp dụng;
+|Hệ thống|
+if (Khoảng giờ hợp lệ?) then ([Không])
+:Yêu cầu sửa giờ ca;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Lưu ca và sinh khung 30 phút;
+|Quản trị viên|
+:Gán bác sĩ và phòng, xác nhận;
+|Hệ thống|
+:Xét giao giờ riêng cho bác sĩ và phòng;
+|Hệ thống|
+if (Cả hai đều rảnh?) then ([Không])
+:Báo trùng, từ chối phân công;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Lưu phân công, mở tra cứu [ĐX];
+stop
+@enduml

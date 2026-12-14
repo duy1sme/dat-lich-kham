@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị phòng khám · Phòng khám An Bình</title>
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Quản trị phòng khám (F14–F16)</h1>
+        <p class="subtitle">Tạo ca làm, quản lý khung giờ, phân công bác sĩ, lễ tân và chuyên khoa.</p>
+      </div>
+    </div>
+
+    <div id="admin-alert" class="alert" role="status"></div>
+
+    <div class="tabs" id="admin-tabs">
+      <button type="button" class="tab-btn active" data-tab="shifts">Quản lý ca &amp; Khung giờ (F14–F15)</button>
+      <button type="button" class="tab-btn" data-tab="accounts">Tài khoản &amp; Chuyên khoa (F16)</button>
+    </div>
+
+    <!-- TAB 1: CA LÀM & KHUNG GIỜ -->
+    <div id="tab-shifts">
+      <div class="layout" style="margin-bottom:22px;">
+        <section class="card">
+          <h2>Tạo ca làm việc mới (F14)</h2>
+          <form id="shift-form" novalidate>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="s-doctor">Bác sĩ *</label>
+                <select id="s-doctor" name="bacSiId" required></select>
+                <div class="field-error" data-error-for="bacSiId"></div>
+              </div>
+              <div class="form-group">
+                <label for="s-date">Ngày làm việc *</label>
+                <input id="s-date" name="ngay" type="date" required>
+                <div class="field-error" data-error-for="ngay"></div>
+              </div>
+              <div class="form-group">
+                <label for="s-start">Giờ bắt đầu *</label>
+                <input id="s-start" name="gioBatDau" type="time" value="08:00" required>
+                <div class="field-error" data-error-for="gioBatDau"></div>
+              </div>
+              <div class="form-group">
+                <label for="s-end">Giờ kết thúc *</label>
+                <input id="s-end" name="gioKetThuc" type="time" value="11:00" required>
+                <div class="field-error" data-error-for="gioKetThuc"></div>
+              </div>
+            </div>
+            <div class="grid-2" style="align-items:end;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="s-duration">Thời lượng mỗi khung (phút)</label>
+                <select id="s-duration" name="thoiLuongPhut">
+                  <option value="15">15 phút</option>
+                  <option value="20">20 phút</option>
+                  <option value="30" selected>30 phút</option>
+                  <option value="45">45 phút</option>
+                  <option value="60">60 phút</option>
+                </select>
+              </div>
+              <div class="note-box" style="margin:0;padding:10px 12px;">
+                <span id="slot-preview-text">Dự kiến sinh: 6 khung giờ</span>
+              </div>
+            </div>
+            <button type="submit" id="btn-create-shift" class="btn-block" style="margin-top:16px;">Tạo ca và sinh khung giờ</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Khung giờ của ca đang chọn (F15)</h2>
+          <div id="shift-slots-empty" class="empty-state">
+            Tạo ca mới hoặc bấm vào một ca bên dưới để xem và khóa/mở từng khung giờ.
+          </div>
+          <div id="shift-slots-panel" style="display:none;">
+            <div class="actions-row" style="justify-content:space-between;margin-bottom:12px;">
+              <div>
+                <strong id="sel-shift-title"></strong>
+                <small id="sel-shift-meta" style="display:block;color:var(--text-muted);"></small>
+              </div>
+              <button type="button" class="btn-danger btn-sm" id="btn-delete-shift">Xóa ca</button>
+            </div>
+            <div id="shift-slots-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
+          <h2 style="margin:0;">Danh sách ca làm việc</h2>
+          <div class="actions-row">
+            <input id="f-tu-ngay" type="date" style="width:auto;" aria-label="Từ ngày">
+            <input id="f-den-ngay" type="date" style="width:auto;" aria-label="Đến ngày">
+            <select id="f-bac-si" style="width:auto;" aria-label="Lọc bác sĩ">
+              <option value="">Tất cả bác sĩ</option>
+            </select>
+            <button type="button" class="btn-light btn-sm" id="btn-filter-shifts">Lọc</button>
+          </div>
+        </div>
+        <div id="shifts-table"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: TÀI KHOẢN & CHUYÊN KHOA -->
+    <div id="tab-accounts" style="display:none;">
+      <div class="layout" style="margin-bottom:22px;">
+        <section class="card">
+          <h2>Tạo tài khoản mới (F16)</h2>
+          <form id="acc-form" novalidate>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="a-name">Họ và tên *</label>
+                <input id="a-name" name="hoTen" type="text" placeholder="BS. Nguyễn Văn B" required>
+                <div class="field-error" data-error-for="hoTen"></div>
+              </div>
+              <div class="form-group">
+                <label for="a-role">Vai trò *</label>
+                <select id="a-role" name="vaiTro">
+                  <option value="BAC_SI">Bác sĩ (BAC_SI)</option>
+                  <option value="LE_TAN">Lễ tân (LE_TAN)</option>
+                  <option value="QUAN_TRI">Quản trị (QUAN_TRI)</option>
+                  <option value="BENH_NHAN">Bệnh nhân (BENH_NHAN)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="a-email">Email *</label>
+                <input id="a-email" name="email" type="email" placeholder="bacsi@anbinh.vn" required>
+                <div class="field-error" data-error-for="email"></div>
+              </div>
+              <div class="form-group">
+                <label for="a-pass">Mật khẩu *</label>
+                <input id="a-pass" name="matKhau" type="password" value="123456" required>
+                <div class="field-error" data-error-for="matKhau"></div>
+              </div>
+              <div class="form-group">
+                <label for="a-phone">Số điện thoại</label>
+                <input id="a-phone" name="soDienThoai" type="tel" placeholder="0901234567">
+              </div>
+            </div>
+
+            <div id="doctor-extra-fields" class="grid-3" style="margin-top:4px;">
+              <div class="form-group">
+                <label for="a-ck">Chuyên khoa *</label>
+                <select id="a-ck" name="chuyenKhoaId"></select>
+                <div class="field-error" data-error-for="chuyenKhoaId"></div>
+              </div>
+              <div class="form-group">
+                <label for="a-hocvi">Học vị</label>
+                <input id="a-hocvi" name="hocVi" type="text" placeholder="ThS.BS">
+              </div>
+              <div class="form-group">
+                <label for="a-room">Phòng khám</label>
+                <input id="a-room" name="phongKham" type="text" placeholder="P.105">
+              </div>
+            </div>
+
+            <button type="submit" id="btn-create-acc" class="btn-block">Tạo tài khoản</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Chuyên khoa</h2>
+          <form id="ck-form" novalidate style="margin-bottom:16px;">
+            <div class="form-group">
+              <label for="ck-ten">Tên chuyên khoa *</label>
+              <input id="ck-ten" name="ten" type="text" placeholder="Ví dụ: Tim mạch" required>
+              <div class="field-error" data-error-for="ten"></div>
+            </div>
+            <div class="form-group">
+              <label for="ck-mota">Mô tả</label>
+              <input id="ck-mota" name="moTa" type="text" placeholder="Mô tả ngắn về chuyên khoa">
+            </div>
+            <button type="submit" class="btn-light btn-block">Thêm chuyên khoa</button>
+          </form>
+          <div id="ck-list"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
+          <h2 style="margin:0;">Danh sách tài khoản</h2>
+          <select id="filter-role" style="width:auto;" aria-label="Lọc vai trò">
+            <option value="">Tất cả vai trò</option>
+            <option value="BAC_SI">Bác sĩ</option>
+            <option value="LE_TAN">Lễ tân</option>
+            <option value="QUAN_TRI">Quản trị</option>
+            <option value="BENH_NHAN">Bệnh nhân</option>
+          </select>
+        </div>
+        <div id="accounts-table"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      const user = await UI.initPage({ root: '..', activeNav: 'admin-shifts', allowedRoles: ['QUAN_TRI'] });
+      if (!user) return;
+
+      let shifts = [];
+      let selectedShiftId = null;
+
+      function switchTab(tab) {
+        document.querySelectorAll('#admin-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.getElementById('tab-shifts').style.display = tab === 'shifts' ? 'block' : 'none';
+        document.getElementById('tab-accounts').style.display = tab === 'accounts' ? 'block' : 'none';
+        document.querySelectorAll('.app-nav a').forEach(a => {
+          const isAcc = a.dataset.navId === 'admin-accounts';
+          a.classList.toggle('active', tab === 'accounts' ? isAcc : !isAcc);
+        });
+      }
+
+      document.querySelectorAll('#admin-tabs .tab-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          window.location.hash = b.dataset.tab === 'accounts' ? '#tai-khoan' : '';
+          switchTab(b.dataset.tab);
+        });
+      });
+
+      window.addEventListener('hashchange', () => {
+        switchTab(window.location.hash === '#tai-khoan' ? 'accounts' : 'shifts');
+      });
+      if (window.location.hash === '#tai-khoan') switchTab('accounts');
+
+      // Preview slot count
+      function updatePreview() {
+        const s = document.getElementById('s-start').value;
+        const e = document.getElementById('s-end').value;
+        const dur = Number(document.getElementById('s-duration').value) || 30;
+        if (!s || !e) return;
+        const [sh, sm] = s.split(':').map(Number);
+        const [eh, em] = e.split(':').map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        const count = diff > 0 ? Math.floor(diff / dur) : 0;
+        document.getElementById('slot-preview-text').textContent =
+          count > 0 ? `Dự kiến sinh: ${count} khung giờ (${dur} phút/khung)` : 'Giờ kết thúc phải sau giờ bắt đầu';
+      }
+      ['s-start', 's-end', 's-duration'].forEach(id => document.getElementById(id).addEventListener('change', updatePreview));
+      document.getElementById('s-date').min = UI.todayIso();
+      document.getElementById('s-date').value = UI.todayIso();
+      updatePreview();
+
+      async function loadDoctorsDropdowns() {
+        const docs = await Api.admin.accounts('BAC_SI');
+        const activeDocs = docs.filter(d => d.kichHoat);
+        const sDoc = document.getElementById('s-doctor');
+        const fDoc = document.getElementById('f-bac-si');
+        sDoc.innerHTML = activeDocs.map(d => `<option value="${d.id}">${UI.esc(d.hoTen)} (${UI.esc(d.chuyenKhoa || '')} · ${UI.esc(d.phongKham || '')})</option>`).join('');
+        fDoc.innerHTML = '<option value="">Tất cả bác sĩ</option>' +
+          docs.map(d => `<option value="${d.id}">${UI.esc(d.hoTen)}</option>`).join('');
+      }
+
+      async function loadShifts() {
+        try {
+          shifts = await Api.admin.shifts({
+            tuNgay: document.getElementById('f-tu-ngay').value,
+            denNgay: document.getElementById('f-den-ngay').value,
+            bacSiId: document.getElementById('f-bac-si').value
+          });
+          renderShiftsTable();
+          if (selectedShiftId && shifts.some(s => s.id === selectedShiftId)) {
+            await loadShiftSlots(selectedShiftId);
+          } else if (shifts.length && !selectedShiftId) {
+            selectedShiftId = shifts[0].id;
+            renderShiftsTable();
+            await loadShiftSlots(selectedShiftId);
+          }
+        } catch (err) {
+          UI.showApiError('admin-alert', null, err);
+        }
+      }
+
+      function renderShiftsTable() {
+        const box = document.getElementById('shifts-table');
+        if (!shifts.length) {
+          box.innerHTML = '<div class="empty-state">Chưa có ca làm nào khớp bộ lọc.</div>';
+          return;
+        }
+        box.innerHTML = `
+          <table class="list-table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Giờ ca</th>
+                <th>Bác sĩ</th>
+                <th>Phòng</th>
+                <th>Số khung</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${shifts.map(s => `
+                <tr class="selectable ${s.id === selectedShiftId ? 'selected' : ''}" data-shift-id="${s.id}">
+                  <td><strong>${UI.formatDateVi(s.ngay)}</strong></td>
+                  <td>${UI.esc(s.gioBatDau)} – ${UI.esc(s.gioKetThuc)}</td>
+                  <td>${UI.esc(s.bacSi)}</td>
+                  <td>${UI.esc(s.phongKham || '—')}</td>
+                  <td>${s.soKhungGio ?? '—'} (${s.thoiLuongPhut}p)</td>
+                  <td>${UI.statusBadge(s.trangThai)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        box.querySelectorAll('tr[data-shift-id]').forEach(tr => {
+          tr.addEventListener('click', async () => {
+            selectedShiftId = Number(tr.dataset.shiftId);
+            renderShiftsTable();
+            await loadShiftSlots(selectedShiftId);
+          });
+        });
+      }
+
+      async function loadShiftSlots(shiftId) {
+        const shift = shifts.find(s => s.id === shiftId);
+        if (!shift) return;
+        document.getElementById('shift-slots-empty').style.display = 'none';
+        document.getElementById('shift-slots-panel').style.display = 'block';
+        document.getElementById('sel-shift-title').textContent = `${shift.bacSi} · ${UI.formatDateVi(shift.ngay)}`;
+        document.getElementById('sel-shift-meta').textContent = `Ca ${shift.gioBatDau}–${shift.gioKetThuc} · Phòng ${shift.phongKham || '—'}`;
+
+        const slots = await Api.admin.shiftSlots(shiftId);
+        const container = document.getElementById('shift-slots-list');
+        if (!slots.length) {
+          container.innerHTML = '<div class="empty-state">Ca này chưa có khung giờ nào.</div>';
+          return;
+        }
+        container.innerHTML = `
+          <table class="list-table">
+            <thead>
+              <tr><th>Khung giờ</th><th>Trạng thái</th><th style="text-align:right;">Thao tác</th></tr>
+            </thead>
+            <tbody>
+              ${slots.map(sl => `
+                <tr>
+                  <td><strong>${UI.esc(sl.gioBatDau)} – ${UI.esc(sl.gioKetThuc)}</strong></td>
+                  <td>${UI.statusBadge(sl.trangThai)}</td>
+                  <td style="text-align:right;">
+                    ${sl.trangThai === 'DA_DAT'
+                      ? '<small style="color:var(--text-muted);">Đã có lịch</small>'
+                      : sl.trangThai === 'TRONG'
+                        ? `<button type="button" class="btn-amber btn-sm toggle-slot-btn" data-slot-id="${sl.id}" data-next="KHOA">Khóa</button>`
+                        : `<button type="button" class="btn-light btn-sm toggle-slot-btn" data-slot-id="${sl.id}" data-next="TRONG">Mở khóa</button>`
+                    }
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        container.querySelectorAll('.toggle-slot-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await Api.admin.toggleSlot(Number(btn.dataset.slotId), btn.dataset.next);
+              await loadShiftSlots(shiftId);
+            } catch (err) {
+              UI.showApiError('admin-alert', null, err);
+            }
+          });
+        });
+      }
+
+      const shiftForm = document.getElementById('shift-form');
+      shiftForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(shiftForm);
+        UI.showAlert('admin-alert', '', '');
+        const btn = document.getElementById('btn-create-shift');
+        btn.disabled = true;
+        try {
+          const created = await Api.admin.createShift({
+            bacSiId: Number(shiftForm.bacSiId.value),
+            ngay: shiftForm.ngay.value,
+            gioBatDau: shiftForm.gioBatDau.value,
+            gioKetThuc: shiftForm.gioKetThuc.value,
+            thoiLuongPhut: Number(shiftForm.thoiLuongPhut.value)
+          });
+          selectedShiftId = created.id;
+          UI.showAlert('admin-alert', 'success', `Đã tạo ca thành công (${created.soKhungGio} khung giờ).`);
+          await loadShifts();
+          await loadShiftSlots(created.id);
+        } catch (err) {
+          UI.showApiError('admin-alert', shiftForm, err);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-delete-shift').addEventListener('click', async () => {
+        if (!selectedShiftId) return;
+        try {
+          await Api.admin.deleteShift(selectedShiftId);
+          UI.showAlert('admin-alert', 'success', 'Đã xóa ca làm việc.');
+          selectedShiftId = null;
+          document.getElementById('shift-slots-panel').style.display = 'none';
+          document.getElementById('shift-slots-empty').style.display = 'block';
+          await loadShifts();
+        } catch (err) {
+          UI.showApiError('admin-alert', null, err);
+        }
+      });
+
+      document.getElementById('btn-filter-shifts').addEventListener('click', loadShifts);
+
+      // TAB 2: Accounts & Specialties
+      async function loadSpecialties() {
+        const list = await Api.public.specialties();
+        const ckSel = document.getElementById('a-ck');
+        ckSel.innerHTML = list.map(c => `<option value="${c.id}">${UI.esc(c.ten)}</option>`).join('');
+        document.getElementById('ck-list').innerHTML = list.map(c => `
+          <div class="detail-row">
+            <strong>${UI.esc(c.ten)}</strong>
+            <small>${UI.esc(c.moTa || '')}</small>
+          </div>
+        `).join('');
+      }
+
+      async function loadAccounts() {
+        const list = await Api.admin.accounts(document.getElementById('filter-role').value);
+        const box = document.getElementById('accounts-table');
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-state">Không có tài khoản nào.</div>';
+          return;
+        }
+        box.innerHTML = `
+          <table class="list-table">
+            <thead>
+              <tr>
+                <th>Họ tên / Email</th>
+                <th>Vai trò</th>
+                <th>Thông tin thêm</th>
+                <th>Trạng thái</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(a => `
+                <tr>
+                  <td>
+                    <strong>${UI.esc(a.hoTen)}</strong>
+                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.email)} ${a.soDienThoai ? '· ' + UI.esc(a.soDienThoai) : ''}</small>
+                  </td>
+                  <td>${UI.esc(UI.ROLE_LABELS[a.vaiTro] || a.vaiTro)}</td>
+                  <td>${a.vaiTro === 'BAC_SI' ? `${UI.esc(a.hocVi || '')} · ${UI.esc(a.chuyenKhoa || '')} · ${UI.esc(a.phongKham || '')}` : '—'}</td>
+                  <td>${a.kichHoat ? '<span class="badge badge-green">Đang hoạt động</span>' : '<span class="badge badge-danger">Đã khóa</span>'}</td>
+                  <td style="text-align:right;">
+                    ${a.id === user.id ? '<small style="color:var(--text-muted);">Đang đăng nhập</small>' :
+                      `<button type="button" class="${a.kichHoat ? 'btn-danger' : 'btn-light'} btn-sm toggle-acc-btn" data-id="${a.id}" data-next="${!a.kichHoat}">
+                        ${a.kichHoat ? 'Khóa' : 'Mở khóa'}
+                      </button>`}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        box.querySelectorAll('.toggle-acc-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await Api.admin.toggleAccount(Number(btn.dataset.id), btn.dataset.next === 'true');
+              await loadAccounts();
+              await loadDoctorsDropdowns();
+            } catch (err) {
+              UI.showApiError('admin-alert', null, err);
+            }
+          });
+        });
+      }
+
+      document.getElementById('a-role').addEventListener('change', (e) => {
+        document.getElementById('doctor-extra-fields').style.display = e.target.value === 'BAC_SI' ? 'grid' : 'none';
+      });
+
+      const accForm = document.getElementById('acc-form');
+      accForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(accForm);
+        UI.showAlert('admin-alert', '', '');
+        const vaiTro = accForm.vaiTro.value;
+        const payload = {
+          hoTen: accForm.hoTen.value.trim(),
+          email: accForm.email.value.trim(),
+          matKhau: accForm.matKhau.value,
+          soDienThoai: accForm.soDienThoai.value.trim(),
+          vaiTro
+        };
+        if (vaiTro === 'BAC_SI') {
+          payload.chuyenKhoaId = Number(accForm.chuyenKhoaId.value);
+          payload.hocVi = accForm.hocVi.value.trim();
+          payload.phongKham = accForm.phongKham.value.trim();
+        }
+        try {
+          await Api.admin.createAccount(payload);
+          UI.showAlert('admin-alert', 'success', `Đã tạo tài khoản ${payload.hoTen}.`);
+          accForm.reset();
+          accForm.matKhau.value = '123456';
+          document.getElementById('doctor-extra-fields').style.display = 'grid';
+          await loadAccounts();
+          await loadDoctorsDropdowns();
+        } catch (err) {
+          UI.showApiError('admin-alert', accForm, err);
+        }
+      });
+
+      const ckForm = document.getElementById('ck-form');
+      ckForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(ckForm);
+        UI.showAlert('admin-alert', '', '');
+        try {
+          await Api.admin.createSpecialty({ ten: ckForm.ten.value.trim(), moTa: ckForm.moTa.value.trim() });
+          UI.showAlert('admin-alert', 'success', 'Đã thêm chuyên khoa mới.');
+          ckForm.reset();
+          await loadSpecialties();
+        } catch (err) {
+          UI.showApiError('admin-alert', ckForm, err);
+        }
+      });
+
+      document.getElementById('filter-role').addEventListener('change', loadAccounts);
+
+      await Promise.all([loadSpecialties(), loadDoctorsDropdowns()]);
+      await Promise.all([loadShifts(), loadAccounts()]);
+    })();
+  </script>
+</body>
+</html>

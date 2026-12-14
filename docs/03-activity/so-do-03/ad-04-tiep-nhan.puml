@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+|Lễ tân|
+start
+|Lễ tân|
+:Đối chiếu hồ sơ và xác nhận lịch chờ;
+|Hệ thống|
+if (Vẫn đúng lịch chờ?) then ([Không])
+:Báo trạng thái hiện tại;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Lưu Đã xác nhận và kích hoạt UC07;
+|Lễ tân|
+:Đối chiếu người đến, chọn check-in;
+|Hệ thống|
+if (Đúng người, đã xác nhận, chưa có số?) then ([Không])
+:Từ chối, không cấp số;
+stop
+else ([Có])
+endif
+|Hệ thống|
+:Ghi Đã check-in, cấp một số và cập nhật danh sách khám;
+stop
+@enduml

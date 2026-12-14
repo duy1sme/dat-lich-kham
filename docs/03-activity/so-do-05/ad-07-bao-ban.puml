@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+|Bác sĩ|
+start
+:Gửi báo bận cho ca của mình;
+|Quản trị viên|
+:Rà soát ca và các lịch liên quan;
+if (Quyết định?) then ([Từ chối])
+|Hệ thống|
+:Giữ nguyên ca và lịch hẹn;
+stop
+else ([Duyệt])
+|Hệ thống|
+:Chặn nhận thêm [ĐX], lọc lịch bị ảnh hưởng;
+endif
+while (Còn lịch chưa xét?) is ([Có])
+:Lấy một lịch, tính thời gian báo trước;
+if (Thời gian báo trước?) then ([≥ 24 giờ])
+:Hủy lịch, gửi email mời đặt lại;
+else ([< 24 giờ])
+|Lễ tân|
+:Gọi xin lỗi và thỏa thuận hẹn lại;
+endif
+|Hệ thống|
+:Ghi nhận kết quả, bỏ lịch khỏi tập cần xét;
+endwhile ([Không])
+stop
+@enduml
