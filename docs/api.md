@@ -11,7 +11,7 @@ Người phụ trách: TV2 (Backend). Bảng và cột xem `database/schema.sql`
 | `POST /api/bac-si/lich-hen/{id}/bat-dau` | Có, đổi sang `DANG_KHAM` | Chỉ kiểm tra, không đổi trạng thái (xem bảng dưới) | BR10, UC12 bước 2 |
 | Kết quả khám | `trieuChung, chanDoan, chiDinh, ghiChu` | `chanDoan, ketQua, loiDan` | F12 |
 | Bác sĩ | Có `phongKham` cố định | Phòng theo từng ca | F16, BR09 |
-| Danh sách bác sĩ | Có `diemDanhGia`, `soDanhGia` | Không có (TV5 thêm cùng F19) | F19 thuộc TV5 |
+| Danh sách bác sĩ | Có `diemDanhGia`, `soDanhGia` | Có endpoint công khai `/api/bac-si/{id}/danh-gia` |
 | Đổi lịch | Tạo lịch mới, hủy lịch cũ | Giữ nguyên lịch, chỉ đổi giờ | SRS mục chuyển trạng thái |
 | Xác nhận lịch | Không gửi gì | Gửi `{ "phienBan": 3 }` | F08-2 |
 | Báo bận | Lễ tân duyệt | **Quản trị duyệt**, lễ tân gọi điện cho lịch dưới 24 giờ | F17, F18 |
@@ -31,7 +31,7 @@ Người phụ trách: TV2 (Backend). Bảng và cột xem `database/schema.sql`
 | `POST /api/quan-tri/tai-khoan` với `vaiTro: BAC_SI, chuyenKhoaId, hocVi` | Tạo bác sĩ, mã `BS001`… tự sinh. `phongKham` bị bỏ qua (phòng gán theo ca) |
 | `POST /api/quan-tri/chuyen-khoa` chỉ có `ten` | Mã tự sinh từ tên (Răng hàm mặt → `RHM`) |
 
-**Chưa có, TV3 cần sửa hoặc bỏ nút:** `PUT /api/quan-tri/khung-gio/{id}` (khóa khung, SRS không có), `POST /api/le-tan/lich-hen/{id}/vang-mat` (đã tự động), `GET /api/le-tan/bao-ban` + `POST .../xu-ly` (đổi thành quản trị duyệt `GET /api/quan-tri/bao-ban`, `POST /api/quan-tri/bao-ban/{id}/duyet`; lễ tân dùng `GET /api/le-tan/can-goi`), `POST /api/danh-gia` (TV5, F19).
+**Chưa có, TV3 cần sửa hoặc bỏ nút:** `PUT /api/quan-tri/khung-gio/{id}` (khóa khung, SRS không có), `POST /api/le-tan/lich-hen/{id}/vang-mat` (đã tự động), `GET /api/le-tan/bao-ban` + `POST .../xu-ly` (đổi thành quản trị duyệt `GET /api/quan-tri/bao-ban`, `POST /api/quan-tri/bao-ban/{id}/duyet`; lễ tân dùng `GET /api/le-tan/can-goi`), 
 
 ## Quy ước chung
 
@@ -74,7 +74,7 @@ Người phụ trách: TV2 (Backend). Bảng và cột xem `database/schema.sql`
   "bacSiId": 2, "bacSi": "BS. Phan Minh An", "chuyenKhoa": "Nội tổng quát", "phong": "P101 - Phòng 101",
   "caLamId": 12, "benhNhanId": 5, "hoTenBenhNhan": "Lê Bảo An", "soDienThoai": "0901234567",
   "lyDoKham": "Đau đầu", "soThuTu": null, "phienBan": 0, "taiKhamTuId": null, "lyDoHuy": null,
-  "coKetQua": false, "ketQua": null }
+  "coKetQua": false, "daDanhGia": false, "ketQua": null }
 ```
 `ketQua` khi đã khám: `{ "chanDoan": "...", "ketQua": "...", "loiDan": "...", "bacSi": "...", "ngay": "2026-12-21" }`.
 
@@ -230,21 +230,10 @@ Lỗi:
 
 Trả về `{trangThai, soLichHuy, soLichCanGoi}`. Khi `dongY: false`: ca và lịch giữ nguyên (F17-2).
 
-## Email (F07, TV5): backend phát sự kiện, TV5 gửi thư
+## Email (F07)
+Backend gửi email sau khi transaction đã commit. Cần cấu hình `MAIL_USERNAME` và `MAIL_PASSWORD` (Gmail App Password) trong `application-local.properties` hoặc biến môi trường. Các loại thư gồm xác nhận lịch sau F08, thông báo hủy lịch sau F05/F18 và nhắc lịch lúc 09:00 ngày trước ngày khám. Bảng `email_da_gui` lưu dấu gửi thành công với khóa duy nhất theo lịch/loại/phiên bản để tránh gửi trùng. Nếu SMTP chưa cấu hình hoặc bệnh nhân chưa có email, hệ thống bỏ qua gửi thư; các luồng đặt lịch vẫn hoạt động.
 
-Code của TV2 không gửi email lịch khám trực tiếp. Sau khi lưu xong, nó phát 2 sự kiện Spring:
-
-| Sự kiện | Khi nào | Dữ liệu |
-|---|---|---|
-| `LichHenDaXacNhanEvent` | Lễ tân xác nhận (F08) | `lichHenId`, `phienBan` |
-| `LichHenBiHuyEvent` | Lịch bị hủy (F05, F18) | `lichHenId`, `lyDo`, `moiDatLai` (`true` khi hủy do bác sĩ bận) |
-
-TV5 viết lớp nhận sự kiện:
-```java
-@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-public void guiThuXacNhan(LichHenDaXacNhanEvent e) { ... }
-```
-Thư nhắc ngày hôm trước (BR05) do TV5 tự chạy bằng `@Scheduled`, đọc bảng `lich_hen`.
-
-## F19: Đánh giá (TV5)
-`POST /api/danh-gia {lichHenId, soSao, nhanXet}`, `GET /api/bac-si/{id}/danh-gia`. Giữ như bản 1.
+## F19: Đánh giá sau khám
+- `POST /api/danh-gia` (vai trò `BENH_NHAN`): `{lichHenId, soSao, nhanXet?}`. Chỉ chủ sở hữu lượt khám ở trạng thái `HOAN_THANH` được gửi; `soSao` từ 1 đến 5, nhận xét tối đa 500 ký tự. Trả `201`; gửi lần hai trả `409 DA_DANH_GIA`.
+- `GET /api/bac-si/{id}/danh-gia` (công khai): danh sách đánh giá của bác sĩ.
+- API danh sách lịch hẹn trả thêm `daDanhGia` để giao diện phân biệt lượt đã/chưa đánh giá. Bảng `danh_gia` có UNIQUE trên `lich_hen_id` và CHECK `so_sao BETWEEN 1 AND 5` để bảo vệ ở tầng CSDL.

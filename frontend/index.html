@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phòng khám An Bình · Đặt lịch khám bệnh</title>
-  <link rel="stylesheet" href="css/app.css">
+  <title>Đặt lịch khám</title>
+  <link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
-
   <main>
     <div class="page-head">
       <div>
-        <h1>Đặt lịch khám bệnh trực tuyến</h1>
-        <p class="subtitle">Tra cứu chuyên khoa, bác sĩ, khung giờ trống và đặt lịch nhanh chóng.</p>
+        <h1>Đặt lịch khám</h1>
+        <p class="subtitle">Chọn chuyên khoa hoặc tìm tên bác sĩ, rồi chọn giờ còn trống.</p>
       </div>
-      <div class="badge badge-green" id="health-pill">Đang kiểm tra hệ thống…</div>
     </div>
+
+    <div id="public-alert" class="alert" role="status"></div>
 
     <div class="layout">
       <section class="card">
-        <h2>Tra cứu bác sĩ &amp; khung giờ khám (F03)</h2>
+        <h2>Tìm bác sĩ</h2>
         <div class="grid-2" style="margin-bottom:14px;">
           <div class="form-group" style="margin:0;">
             <label for="filter-ck">Chuyên khoa</label>
@@ -29,24 +29,24 @@
             </select>
           </div>
           <div class="form-group" style="margin:0;">
-            <label for="filter-ten">Tìm tên bác sĩ</label>
-            <input id="filter-ten" type="text" placeholder="Ví dụ: An, Lan, Nam…">
+            <label for="filter-ten">Tên bác sĩ</label>
+            <input id="filter-ten" type="text" placeholder="Tên bác sĩ hoặc triệu chứng">
           </div>
         </div>
-
-        <div id="public-alert" class="alert" role="status"></div>
+        <div id="ck-suggest" class="actions-row" style="margin:-4px 0 12px;"></div>
+        <div id="ck-info" class="note-box" style="display:none;margin-bottom:14px;"></div>
         <div id="doctors-list" class="doctor-list"></div>
       </section>
 
       <section class="card">
-        <h2>Khung giờ &amp; Đánh giá bác sĩ</h2>
+        <h2>Lịch trống và đánh giá</h2>
         <div id="doctor-detail-empty" class="empty-state">
-          Chọn một bác sĩ bên trái để xem khung giờ trống và đánh giá từ bệnh nhân.
+          Chọn một bác sĩ để xem giờ khám còn trống và nhận xét của bệnh nhân.
         </div>
 
         <div id="doctor-detail-box" style="display:none;">
           <div class="who-box">
-            <span class="who-icon" id="dd-avatar">BS</span>
+            <span class="who-icon" id="dd-avatar"></span>
             <div>
               <strong id="dd-name" style="font-size:17px;"></strong>
               <small id="dd-meta" style="display:block;color:var(--text-muted);"></small>
@@ -56,9 +56,10 @@
           <div class="form-group">
             <label for="dd-date">Ngày khám</label>
             <input id="dd-date" type="date">
+            <small style="display:block;margin-top:6px;color:var(--text-muted);">Có thể đặt trước tối đa 30 ngày.</small>
           </div>
 
-          <label>Khung giờ trong ngày</label>
+          <label>Giờ khám</label>
           <div id="dd-slots" class="slots-grid"></div>
           <div id="dd-slot-msg" class="note-box" style="display:none;"></div>
 
@@ -67,7 +68,7 @@
           </div>
 
           <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
-            <h3>Đánh giá gần đây (<span id="dd-rev-summary">0</span>)</h3>
+            <h3>Nhận xét gần đây <span id="dd-rev-summary" style="font-weight:400;color:var(--text-muted);"></span></h3>
             <div id="dd-reviews"></div>
           </div>
         </div>
@@ -83,27 +84,26 @@
   <script>
     (async function () {
       const user = await UI.initPage({ root: '', activeNav: 'home' });
-      const healthEl = document.getElementById('health-pill');
-
-      try {
-        const h = await Api.public.health();
-        healthEl.textContent = `Backend: ${h.app} | Database: ${h.database}`;
-      } catch (_) {
-        healthEl.className = 'badge badge-amber';
-        healthEl.textContent = 'Chế độ ngoại tuyến (Mock)';
-      }
 
       const ckSelect = document.getElementById('filter-ck');
       const tenInput = document.getElementById('filter-ten');
       const doctorsList = document.getElementById('doctors-list');
       const dateInput = document.getElementById('dd-date');
+      const slotsBox = document.getElementById('dd-slots');
+      const slotMsg = document.getElementById('dd-slot-msg');
+
+      dateInput.min = UI.todayIso();
+      dateInput.max = UI.addDaysIso(30);
       dateInput.value = UI.todayIso();
 
+      let doctors = [];
+      let specialties = [];
       let selectedDoctor = null;
       let selectedSlotId = null;
 
       async function loadSpecialties() {
         const list = await Api.public.specialties();
+        specialties = list;
         list.forEach(ck => {
           const opt = document.createElement('option');
           opt.value = ck.id;
@@ -112,95 +112,113 @@
         });
       }
 
+      /** Mô tả và triệu chứng của chuyên khoa đang chọn (F03). */
+      function renderCkInfo() {
+        const box = document.getElementById('ck-info');
+        const ck = specialties.find(c => String(c.id) === ckSelect.value);
+        if (!ck || (!ck.moTa && !ck.trieuChung)) {
+          box.style.display = 'none';
+          return;
+        }
+        box.style.display = 'block';
+        box.innerHTML = `
+          <strong>${UI.esc(ck.ten)}</strong>
+          ${ck.moTa ? `<div style="margin-top:4px;">${UI.esc(ck.moTa)}</div>` : ''}
+          ${ck.trieuChung ? `<div style="margin-top:4px;"><span style="color:var(--text-muted);">Triệu chứng thường gặp:</span> ${UI.esc(ck.trieuChung)}</div>` : ''}`;
+      }
+
+      /** Gợi ý chuyên khoa khi từ khóa khớp tên hoặc triệu chứng (F03). */
+      function renderSuggest() {
+        const box = document.getElementById('ck-suggest');
+        const kw = tenInput.value.trim().toLowerCase();
+        const hits = kw ? specialties.filter(c =>
+          c.ten.toLowerCase().includes(kw) || (c.trieuChung || '').toLowerCase().includes(kw)) : [];
+        box.innerHTML = hits.slice(0, 4).map(c =>
+          `<button type="button" class="btn-light btn-sm" data-ck-id="${c.id}">Xem ${UI.esc(c.ten)}</button>`).join('');
+        box.querySelectorAll('[data-ck-id]').forEach(b => {
+          b.addEventListener('click', () => {
+            ckSelect.value = b.dataset.ckId;
+            tenInput.value = '';
+            selectedDoctor = null;
+            renderSuggest();
+            renderCkInfo();
+            loadDoctors();
+          });
+        });
+      }
+
+      function renderDoctorList() {
+        if (!doctors.length) {
+          doctorsList.innerHTML = '<div class="empty-state">Không có bác sĩ phù hợp với bộ lọc.</div>';
+          return;
+        }
+        doctorsList.innerHTML = doctors.map(d => `
+          <button type="button" class="doctor-item ${selectedDoctor && selectedDoctor.id === d.id ? 'selected' : ''}" data-doc-id="${d.id}">
+            <strong>${UI.esc(UI.formatDoctorName(d.hocVi, d.hoTen))}</strong>
+            <small>${UI.esc(d.chuyenKhoa)}</small>
+          </button>
+        `).join('');
+        doctorsList.querySelectorAll('.doctor-item').forEach(el => {
+          el.addEventListener('click', () => {
+            selectedDoctor = doctors.find(d => d.id === Number(el.dataset.docId));
+            selectedSlotId = null;
+            renderDoctorList();
+            showDoctorDetail();
+          });
+        });
+      }
+
       async function loadDoctors() {
         try {
-          const docs = await Api.public.doctors({
-            chuyenKhoaId: ckSelect.value,
-            ten: tenInput.value
-          });
-          if (!docs.length) {
-            doctorsList.innerHTML = '<div class="empty-state">Không tìm thấy bác sĩ phù hợp.</div>';
-            return;
+          doctors = await Api.public.doctors({ chuyenKhoaId: ckSelect.value, ten: tenInput.value });
+          if (selectedDoctor && !doctors.some(d => d.id === selectedDoctor.id)) {
+            selectedDoctor = null;
           }
-          doctorsList.innerHTML = docs.map(d => `
-            <div class="doctor-item ${selectedDoctor && selectedDoctor.id === d.id ? 'selected' : ''}" data-doc-id="${d.id}">
-              <div>
-                <strong>${UI.esc(UI.formatDoctorName(d.hocVi, d.hoTen))}</strong>
-                <small style="display:block;color:var(--text-muted);margin-top:2px;">
-                  ${UI.esc(d.chuyenKhoa)}${d.ma ? ' · ' + UI.esc(d.ma) : ''}
-                </small>
-              </div>
-              <div style="text-align:right;">
-                <small style="color:var(--text-muted);">${UI.esc(d.gioiThieu || 'Xem lịch trống')}</small>
-              </div>
-            </div>
-          `).join('');
-
-          doctorsList.querySelectorAll('.doctor-item').forEach(el => {
-            el.addEventListener('click', () => {
-              const id = Number(el.dataset.docId);
-              selectedDoctor = docs.find(d => d.id === id);
-              selectedSlotId = null;
-              loadDoctors();
-              showDoctorDetail();
-            });
-          });
-
-          if (!selectedDoctor && docs.length) {
-            selectedDoctor = docs[0];
-            loadDoctors();
-            showDoctorDetail();
-          }
+          renderDoctorList();
         } catch (err) {
           UI.showApiError('public-alert', null, err);
         }
       }
 
-      async function showDoctorDetail() {
+      function showDoctorDetail() {
         if (!selectedDoctor) return;
         document.getElementById('doctor-detail-empty').style.display = 'none';
         document.getElementById('doctor-detail-box').style.display = 'block';
-        document.getElementById('dd-avatar').textContent = selectedDoctor.hoTen.split(/\s+/).pop().charAt(0).toUpperCase();
+        document.getElementById('dd-avatar').textContent = selectedDoctor.hoTen.trim().split(/\s+/).pop().charAt(0).toUpperCase();
         document.getElementById('dd-name').textContent = UI.formatDoctorName(selectedDoctor.hocVi, selectedDoctor.hoTen);
-        document.getElementById('dd-meta').textContent = `${selectedDoctor.chuyenKhoa}${selectedDoctor.ma ? ' · ' + selectedDoctor.ma : ''}`;
-
-        await Promise.all([loadSlots(), loadReviews()]);
+        document.getElementById('dd-meta').textContent = selectedDoctor.chuyenKhoa;
+        loadSlots();
+        loadReviews();
       }
 
       async function loadSlots() {
         if (!selectedDoctor) return;
-        const container = document.getElementById('dd-slots');
-        const msgBox = document.getElementById('dd-slot-msg');
-        msgBox.style.display = 'none';
+        slotMsg.style.display = 'none';
+        slotsBox.innerHTML = '';
         try {
           const slots = await Api.public.slots(selectedDoctor.id, dateInput.value);
           if (!slots.length) {
-            container.innerHTML = '';
-            msgBox.style.display = 'flex';
-            msgBox.textContent = 'Ngày này đã hết chỗ hoặc bác sĩ chưa có ca làm. Vui lòng chọn ngày khác.';
+            slotMsg.style.display = 'flex';
+            slotMsg.textContent = 'Ngày này bác sĩ chưa có ca khám. Vui lòng chọn ngày khác.';
             return;
           }
-          container.innerHTML = slots.map(sl => {
-            const disabled = sl.trangThai !== 'TRONG';
-            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : (selectedSlotId === sl.id ? 'selected' : '');
-            const statusText = sl.trangThai === 'TRONG' ? (sl.phong || 'Còn trống') : 'Đã đặt';
+          slotsBox.innerHTML = slots.map(sl => {
+            const booked = sl.trangThai !== 'TRONG';
+            const cls = booked ? 'booked' : (selectedSlotId === sl.id ? 'selected' : '');
             return `
-              <button type="button" class="slot-btn ${cls}" data-slot-id="${sl.id}" ${disabled ? 'disabled' : ''}>
+              <button type="button" class="slot-btn ${cls}" data-slot-id="${sl.id}" ${booked ? 'disabled' : ''}>
                 <span>${UI.esc(sl.gioBatDau)}</span>
-                <small>${UI.esc(statusText)}</small>
-              </button>
-            `;
+                <small>${booked ? 'Đã đặt' : 'Còn trống'}</small>
+              </button>`;
           }).join('');
-
-          container.querySelectorAll('.slot-btn:not(:disabled)').forEach(btn => {
+          slotsBox.querySelectorAll('.slot-btn:not(:disabled)').forEach(btn => {
             btn.addEventListener('click', () => {
               selectedSlotId = Number(btn.dataset.slotId);
-              container.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+              slotsBox.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
               btn.classList.add('selected');
             });
           });
         } catch (err) {
-          container.innerHTML = '';
           UI.showApiError('public-alert', null, err);
         }
       }
@@ -208,49 +226,55 @@
       async function loadReviews() {
         const revBox = document.getElementById('dd-reviews');
         const sumEl = document.getElementById('dd-rev-summary');
+        sumEl.textContent = '';
         try {
           const data = await Api.public.doctorReviews(selectedDoctor.id);
-          sumEl.textContent = data.soDanhGia ? `${data.diemTrungBinh} ★ · ${data.soDanhGia} đánh giá` : '0 đánh giá';
-          if (!data.danhSach || !data.danhSach.length) {
-            revBox.innerHTML = '<small style="color:var(--text-muted);">Chưa có nhận xét nào.</small>';
+          if (!data.soDanhGia) {
+            sumEl.textContent = '';
+            revBox.innerHTML = '<small class="meta">Bác sĩ chưa có nhận xét nào.</small>';
             return;
           }
-          revBox.innerHTML = data.danhSach.slice(0, 5).map(r => `
-            <div style="padding:9px 0;border-bottom:1px dashed var(--border);">
+          sumEl.textContent = `${data.diemTrungBinh} sao (${data.soDanhGia} lượt)`;
+          revBox.innerHTML = (data.danhSach || []).slice(0, 5).map(r => `
+            <div style="padding:9px 0;border-bottom:1px solid var(--border);">
               <div class="actions-row" style="justify-content:space-between;">
                 <span class="star-line">${'★'.repeat(r.soSao)}${'☆'.repeat(5 - r.soSao)}</span>
-                <small style="color:var(--text-muted);">${UI.formatDateVi(r.ngay)}</small>
+                <small class="meta">${UI.formatDateVi(r.ngay)}</small>
               </div>
               <div style="margin-top:4px;font-size:14px;">${UI.esc(r.nhanXet || 'Không có nhận xét')}</div>
             </div>
           `).join('');
         } catch (_) {
-          sumEl.textContent = 'Chờ TV5 (F19)';
-          revBox.innerHTML = '<small style="color:var(--text-muted);">Mục đánh giá (F19) đang chờ TV5 tích hợp ở Backend.</small>';
+          revBox.innerHTML = '<small class="meta">Chưa tải được nhận xét. Vui lòng thử lại sau.</small>';
         }
       }
 
       document.getElementById('btn-book-now').addEventListener('click', () => {
         if (!selectedDoctor) return;
         const target = `patient/index.html?bacSiId=${selectedDoctor.id}&ngay=${encodeURIComponent(dateInput.value)}${selectedSlotId ? `&khungGioId=${selectedSlotId}` : ''}`;
-        if (user && user.vaiTro === 'BENH_NHAN') {
-          window.location.href = target;
-        } else if (user) {
-          UI.showAlert('public-alert', 'warn', 'Chỉ tài khoản Bệnh nhân mới đặt được lịch khám.');
-        } else {
+        if (!user) {
           window.location.href = `auth/login.html?next=${encodeURIComponent(target)}`;
+        } else if (user.vaiTro === 'BENH_NHAN') {
+          window.location.href = target;
+        } else {
+          UI.showAlert('public-alert', 'warn', 'Chỉ tài khoản bệnh nhân mới đặt được lịch khám.');
         }
       });
 
-      ckSelect.addEventListener('change', () => { selectedDoctor = null; loadDoctors(); });
+      ckSelect.addEventListener('change', () => { selectedDoctor = null; renderCkInfo(); loadDoctors(); });
       let timer;
       tenInput.addEventListener('input', () => {
+        renderSuggest();
         clearTimeout(timer);
-        timer = setTimeout(() => { selectedDoctor = null; loadDoctors(); }, 200);
+        timer = setTimeout(loadDoctors, 250);
       });
       dateInput.addEventListener('change', () => { selectedSlotId = null; loadSlots(); });
 
-      await loadSpecialties();
+      try {
+        await loadSpecialties();
+      } catch (err) {
+        UI.showApiError('public-alert', null, err);
+      }
       await loadDoctors();
     })();
   </script>

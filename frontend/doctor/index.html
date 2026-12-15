@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bác sĩ · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Bác sĩ</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -12,7 +12,7 @@
   <main>
     <div class="page-head">
       <div>
-        <h1>Không gian bác sĩ (F11–F13, F17)</h1>
+        <h1>Không gian bác sĩ</h1>
         <p class="subtitle">Theo dõi danh sách khám theo số thứ tự, gọi khám, ghi kết quả và báo bận ca làm.</p>
       </div>
       <button type="button" class="btn-light btn-sm" id="btn-doc-refresh">Làm mới</button>
@@ -21,9 +21,9 @@
     <div id="doc-alert" class="alert" role="status"></div>
 
     <div class="tabs" id="doc-tabs">
-      <button type="button" class="tab-btn active" data-tab="schedule">Lịch khám của tôi (F11–F13)</button>
-      <button type="button" class="tab-btn" data-tab="busy">Báo bận ca làm (F17)</button>
-      <button type="button" class="tab-btn" data-tab="reviews">Đánh giá của bệnh nhân (F19)</button>
+      <button type="button" class="tab-btn active" data-tab="schedule">Lịch khám của tôi</button>
+      <button type="button" class="tab-btn" data-tab="busy">Báo bận ca làm</button>
+      <button type="button" class="tab-btn" data-tab="reviews">Đánh giá của bệnh nhân</button>
     </div>
 
     <!-- TAB 1: LỊCH KHÁM -->
@@ -31,14 +31,14 @@
       <div class="layout">
         <section class="card">
           <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-            <h2 style="margin:0;">Danh sách bệnh nhân (F11)</h2>
+            <h2 style="margin:0;">Danh sách bệnh nhân</h2>
             <input id="doc-date" type="date" style="width:auto;" aria-label="Ngày khám">
           </div>
           <div id="doc-list"></div>
         </section>
 
         <section class="card">
-          <h2>Khám &amp; Ghi kết quả (F12–F13)</h2>
+          <h2>Khám &amp; Ghi kết quả</h2>
           <div id="doc-detail-empty" class="empty-state">Chọn một bệnh nhân bên trái để gọi khám hoặc nhập kết quả.</div>
           <div id="doc-detail" style="display:none;"></div>
         </section>
@@ -49,7 +49,7 @@
     <div id="tab-busy" style="display:none;">
       <div class="layout-equal">
         <section class="card">
-          <h2>Gửi yêu cầu báo bận (F17)</h2>
+          <h2>Gửi yêu cầu báo bận</h2>
           <form id="busy-form" novalidate>
             <div class="form-group" id="shift-select-group">
               <label for="b-shift">Chọn ca làm việc *</label>
@@ -80,7 +80,7 @@
     <div id="tab-reviews" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:16px;">
-          <h2 style="margin:0;">Đánh giá từ bệnh nhân (F19)</h2>
+          <h2 style="margin:0;">Đánh giá từ bệnh nhân</h2>
           <div class="star-line" id="doc-rev-score" style="font-size:18px;">—</div>
         </div>
         <div id="doc-rev-list"></div>
@@ -108,7 +108,7 @@
         document.getElementById('tab-schedule').style.display = tab === 'schedule' ? 'block' : 'none';
         document.getElementById('tab-busy').style.display = tab === 'busy' ? 'block' : 'none';
         document.getElementById('tab-reviews').style.display = tab === 'reviews' ? 'block' : 'none';
-        document.querySelectorAll('.app-nav a').forEach(a => {
+        document.querySelectorAll('.app-nav a, .patient-sidebar nav a').forEach(a => {
           const map = { schedule: 'doctor-main', busy: 'doctor-busy', reviews: 'doctor-reviews' };
           a.classList.toggle('active', a.dataset.navId === map[tab]);
         });
@@ -117,7 +117,7 @@
       document.querySelectorAll('#doc-tabs .tab-btn').forEach(b => {
         b.addEventListener('click', () => {
           const hashMap = { schedule: '', busy: '#bao-ban', reviews: '#danh-gia' };
-          window.location.hash = hashMap[b.dataset.tab];
+          history.replaceState(null, '', location.pathname + hashMap[b.dataset.tab]);
           switchTab(b.dataset.tab);
         });
       });
@@ -135,12 +135,7 @@
           visits = await Api.doctor.schedule(document.getElementById('doc-date').value);
           renderSchedule();
         } catch (err) {
-          if (err && err.status === 404) {
-            scoreEl.textContent = 'Chờ TV5 (F19)';
-            box.innerHTML = '<div class="empty-state">Chức năng đánh giá (F19) đang chờ TV5 hoàn thiện ở Backend.</div>';
-          } else {
-            UI.showApiError('doc-alert', null, err);
-          }
+          UI.showApiError('doc-alert', null, err);
         }
       }
 
@@ -170,7 +165,7 @@
                   </td>
                   <td>
                     <strong>${UI.esc(UI.patientName(v))}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(v.maLich)} · ${UI.esc(UI.roomName(v))}</small>
+                    <small class="meta">${UI.esc(v.maLich)}, ${UI.esc(UI.roomName(v))}</small>
                   </td>
                   <td>${UI.statusBadge(v.trangThai)}</td>
                 </tr>
@@ -205,7 +200,7 @@
             ${v.soThuTu != null ? `<span class="queue-num">STT ${v.soThuTu}</span>` : ''}
           </div>
           <h3>${UI.esc(pName)}</h3>
-          <small style="color:var(--text-muted);">${UI.esc(v.maLich)} · ${UI.formatDateVi(v.ngay)} ${UI.esc(v.gioBatDau)}–${UI.esc(v.gioKetThuc || '')} · ${UI.esc(UI.roomName(v))}</small>
+          <small class="meta">${UI.esc(v.maLich)}, ${UI.formatDateVi(v.ngay)} ${UI.esc(v.gioBatDau)}–${UI.esc(v.gioKetThuc || '')}, ${UI.esc(UI.roomName(v))}</small>
           <div class="detail-row" style="margin-top:10px;">
             <small>Lý do khám</small>
             <strong>${UI.esc(v.lyDoKham || '—')}</strong>
@@ -213,10 +208,10 @@
 
           ${isCheckedIn ? `
             <div style="margin-top:16px;">
-              <button type="button" id="btn-start-visit" class="btn-light btn-block">Mở lượt khám (UC12) · Kiểm tra sẵn sàng</button>
+              <button type="button" id="btn-start-visit" class="btn-light btn-block">Mở lượt khám và kiểm tra sẵn sàng</button>
             </div>
             <form id="result-form" novalidate style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
-              <h3>Phiếu kết quả khám (F12)</h3>
+              <h3>Phiếu kết quả khám</h3>
               <div class="form-group">
                 <label for="r-cd">Chẩn đoán *</label>
                 <textarea id="r-cd" name="chanDoan" style="min-height:68px;" placeholder="Nhập chẩn đoán bệnh…" required></textarea>
@@ -238,7 +233,7 @@
 
           ${isDone ? `
             <form id="followup-form" novalidate style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
-              <h3>Hẹn tái khám (F13)</h3>
+              <h3>Hẹn tái khám</h3>
               <div class="form-group">
                 <label for="fu-date">Ngày tái khám (trong ca của bạn)</label>
                 <input id="fu-date" type="date" min="${UI.todayIso()}">
@@ -308,7 +303,7 @@
               const slots = await Api.public.slots(user.id, fuDate.value);
               const free = slots.filter(s => s.trangThai === 'TRONG');
               if (!free.length) {
-                fuSlots.innerHTML = '<small style="color:var(--text-muted);">Ngày này bạn không có khung trống.</small>';
+                fuSlots.innerHTML = '<small class="meta">Ngày này bạn không có khung trống.</small>';
                 return;
               }
               fuSlots.innerHTML = free.map(s => `
@@ -364,7 +359,7 @@
           document.getElementById('shift-manual-group').style.display = 'none';
           const openShifts = shifts.filter(s => s.trangThai === 'DA_PHAN_CONG');
           sel.innerHTML = openShifts.length
-            ? openShifts.map(s => `<option value="${s.id}">#${s.id} · ${UI.formatDateVi(s.ngay)} (${s.gioBatDau}–${s.gioKetThuc}) · ${UI.esc(s.phong || '')}</option>`).join('')
+            ? openShifts.map(s => `<option value="${s.id}">#${s.id}, ${UI.formatDateVi(s.ngay)} (${s.gioBatDau}–${s.gioKetThuc}), ${UI.esc(s.phong || '')}</option>`).join('')
             : '<option value="">Không có ca đã phân công</option>';
         } catch (_) {
           manualShiftMode = true;
@@ -383,8 +378,8 @@
               return `
                 <div class="detail-row">
                   <div>
-                    <strong>${UI.formatDateVi(ca.ngay || r.ngay)} · ${UI.esc(ca.gioBatDau || r.gioBatDau)}–${UI.esc(ca.gioKetThuc || r.gioKetThuc)}</strong>
-                    <small style="display:block;">${UI.esc(r.lyDo)}${r.ghiChuDuyet ? ' · Ghi chú: ' + UI.esc(r.ghiChuDuyet) : ''}</small>
+                    <strong>${UI.formatDateVi(ca.ngay || r.ngay)}, ${UI.esc(ca.gioBatDau || r.gioBatDau)}–${UI.esc(ca.gioKetThuc || r.gioKetThuc)}</strong>
+                    <small class="meta">${UI.esc(r.lyDo)}${r.ghiChuDuyet ? ', Ghi chú: ' + UI.esc(r.ghiChuDuyet) : ''}</small>
                   </div>
                   ${UI.statusBadge(r.trangThai)}
                 </div>
@@ -411,7 +406,7 @@
         }
         try {
           const res = await Api.doctor.reportBusy(caLamId, lyDo);
-          UI.showAlert('doc-alert', 'success', `Đã gửi yêu cầu báo bận (#${res.id} · ${res.trangThai}).`);
+          UI.showAlert('doc-alert', 'success', `Đã gửi yêu cầu báo bận (#${res.id}, ${res.trangThai}).`);
           busyForm.reset();
           await loadBusyTab();
         } catch (err) {
@@ -433,18 +428,13 @@
             <div style="padding:12px 0;border-bottom:1px solid #e9f0f4;">
               <div class="actions-row" style="justify-content:space-between;">
                 <span class="star-line">${'★'.repeat(r.soSao)}${'☆'.repeat(5 - r.soSao)}</span>
-                <small style="color:var(--text-muted);">${UI.formatDateVi(r.ngay)}</small>
+                <small class="meta">${UI.formatDateVi(r.ngay)}</small>
               </div>
               <div style="margin-top:6px;">${UI.esc(r.nhanXet || 'Không có nhận xét')}</div>
             </div>
           `).join('');
         } catch (err) {
-          if (err && err.status === 404) {
-            scoreEl.textContent = 'Chờ TV5 (F19)';
-            box.innerHTML = '<div class="empty-state">Chức năng đánh giá (F19) đang chờ TV5 hoàn thiện ở Backend.</div>';
-          } else {
-            UI.showApiError('doc-alert', null, err);
-          }
+          UI.showApiError('doc-alert', null, err);
         }
       }
 

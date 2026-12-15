@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đăng nhập · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -33,29 +33,20 @@
           <button type="submit" class="btn-block" id="btn-submit">Đăng nhập</button>
         </form>
 
-        <p style="margin-top:16px;text-align:center;color:var(--text-muted);">
-          Chưa có tài khoản bệnh nhân? <a href="register.html"><strong>Đăng ký ngay</strong></a>
-          · <a href="#" id="link-forgot"><strong>Quên mật khẩu?</strong></a>
-        </p>
-
-        <div class="demo-box">
-          <small style="color:var(--text-muted);font-weight:600;">Đăng nhập nhanh tài khoản mẫu (mật khẩu: <code>123456</code>):</small>
-          <div class="demo-grid">
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="benhnhan@test.vn">Bệnh nhân Test</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="letan@test.vn">Lễ tân Test</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="bacsi@test.vn">BS. Test</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="quantri@test.vn">Quản trị Test</button>
-          </div>
+        <div class="auth-links" aria-label="Liên kết tài khoản">
+          <span>Chưa có tài khoản bệnh nhân?</span>
+          <a href="register.html"><strong>Đăng ký ngay</strong></a>
+          <a href="#" id="link-forgot"><strong>Quên mật khẩu?</strong></a>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- Modal Quên mật khẩu (UC01c) -->
+  <!-- Hộp thoại quên mật khẩu -->
   <div class="modal-backdrop" id="modal-forgot">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>Quên mật khẩu (UC01c)</h3>
+        <h3>Quên mật khẩu</h3>
         <button type="button" class="modal-close" id="btn-close-forgot">&times;</button>
       </div>
       <div id="forgot-alert" class="alert" role="status"></div>

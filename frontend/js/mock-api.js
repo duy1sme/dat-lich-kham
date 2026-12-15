@@ -229,7 +229,7 @@
 
   function roomLabel(db, phongId) {
     const p = db.rooms.find(r => r.id === phongId);
-    return p ? `${p.ma} - ${p.ten}` : '';
+    return p ? (p.ten || p.ma) : '';
   }
 
   function activeSlotIds(db) {

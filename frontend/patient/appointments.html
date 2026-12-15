@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lịch của tôi · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Lịch của tôi</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -13,30 +13,36 @@
     <div class="page-head">
       <div>
         <h1>Lịch khám của tôi</h1>
-        <p class="subtitle">Theo dõi trạng thái, đổi/hủy lịch, xem kết quả khám và gửi đánh giá.</p>
+        <p class="subtitle">Xem trạng thái lịch hẹn, đổi hoặc hủy lịch và xem kết quả khám.</p>
       </div>
-      <a class="btn" href="index.html">+ Đặt lịch mới</a>
+      <a class="btn" href="index.html">Đặt lịch mới</a>
     </div>
 
     <div id="appts-alert" class="alert" role="status"></div>
+
+    <nav class="patient-section-jumps" aria-label="Các phần trong hồ sơ khám bệnh">
+      <a href="#lich-hen">Lịch hẹn</a>
+      <a href="#lich-su">Lịch sử khám</a>
+      <a href="#ket-qua">Kết quả khám</a>
+    </nav>
 
     <div class="tabs" id="status-tabs">
       <button type="button" class="tab-btn active" data-status="">Tất cả</button>
       <button type="button" class="tab-btn" data-status="CHO_XAC_NHAN">Chờ xác nhận</button>
       <button type="button" class="tab-btn" data-status="DA_XAC_NHAN">Đã xác nhận</button>
       <button type="button" class="tab-btn" data-status="DA_CHECK_IN">Đã check-in</button>
-      <button type="button" class="tab-btn" data-status="HOAN_THANH">Hoàn thành</button>
+      <button type="button" class="tab-btn" data-status="HOAN_THANH" id="tab-lich-su">Hoàn thành</button>
       <button type="button" class="tab-btn" data-status="DA_HUY">Đã hủy</button>
     </div>
 
     <div class="layout">
-      <section class="card">
-        <h2>Danh sách lịch hẹn (F06)</h2>
+      <section class="card" id="lich-hen">
+        <h2>Danh sách lịch hẹn</h2>
         <div id="appts-list"></div>
       </section>
 
-      <section class="card">
-        <h2>Chi tiết lịch hẹn</h2>
+      <section class="card" id="ket-qua">
+        <h2>Chi tiết lịch hẹn & kết quả khám</h2>
         <div id="appt-detail-empty" class="empty-state">Chọn một lịch hẹn bên trái để xem chi tiết và thao tác.</div>
         <div id="appt-detail" style="display:none;"></div>
       </section>
@@ -47,7 +53,7 @@
   <div class="modal-backdrop" id="modal-reschedule">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>Đổi lịch khám (F05)</h3>
+        <h3>Đổi lịch khám</h3>
         <button type="button" class="modal-close" data-close-modal="modal-reschedule">&times;</button>
       </div>
       <div id="resched-alert" class="alert" role="status"></div>
@@ -70,7 +76,7 @@
   <div class="modal-backdrop" id="modal-cancel">
     <div class="modal-dialog">
       <div class="modal-head">
-        <h3>Hủy lịch khám (F05)</h3>
+        <h3>Hủy lịch khám</h3>
         <button type="button" class="modal-close" data-close-modal="modal-cancel">&times;</button>
       </div>
       <div id="cancel-alert" class="alert" role="status"></div>
@@ -93,7 +99,7 @@
   <script src="../js/ui.js"></script>
   <script>
     (async function () {
-      const user = await UI.initPage({ root: '..', activeNav: 'patient-list', allowedRoles: ['BENH_NHAN'] });
+      const user = await UI.initPage({ root: '..', activeNav: 'patient-records', allowedRoles: ['BENH_NHAN'] });
       if (!user) return;
 
       let statusFilter = '';
@@ -148,11 +154,11 @@
                 <tr class="selectable ${a.id === selectedId ? 'selected' : ''}" data-id="${a.id}">
                   <td>
                     <strong>${UI.esc(a.gioBatDau)}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.formatDateVi(a.ngay)}</small>
+                    <small class="meta">${UI.formatDateVi(a.ngay)}</small>
                   </td>
                   <td>
                     <strong>${UI.esc(a.bacSi)}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(UI.roomName(a))}</small>
+                    <small class="meta">${UI.esc(a.maLich)}, ${UI.esc(UI.roomName(a))}</small>
                   </td>
                   <td>${UI.statusBadge(a.trangThai)}</td>
                 </tr>
@@ -185,7 +191,7 @@
             ${a.soThuTu != null ? `<span class="queue-num">STT ${a.soThuTu}</span>` : ''}
           </div>
           <h3>${UI.esc(a.bacSi)}</h3>
-          <small style="color:var(--text-muted);">${UI.esc(a.chuyenKhoa || '')} · Mã lịch ${UI.esc(a.maLich)}</small>
+          <small class="meta">${UI.esc(a.chuyenKhoa || '')}, Mã lịch ${UI.esc(a.maLich)}</small>
 
           <div style="margin-top:14px;">
             <div class="detail-row"><small>Ngày khám</small><strong>${UI.formatDateVi(a.ngay)}</strong></div>
@@ -223,6 +229,7 @@
         UI.showAlert('resched-alert', '', '');
         const rsDate = document.getElementById('rs-date');
         rsDate.min = UI.todayIso();
+        rsDate.max = UI.addDaysIso(30);
         rsDate.value = a.ngay >= UI.todayIso() ? a.ngay : UI.todayIso();
         openModal('modal-reschedule');
         await loadReschedSlots();
@@ -236,7 +243,7 @@
           const slots = await Api.public.slots(reschedTarget.bacSiId, document.getElementById('rs-date').value);
           const freeSlots = slots.filter(s => s.trangThai === 'TRONG');
           if (!freeSlots.length) {
-            container.innerHTML = '<small style="color:var(--text-muted);">Không còn khung giờ trống trong ngày này.</small>';
+            container.innerHTML = '<small class="meta">Không còn khung giờ trống trong ngày này.</small>';
             return;
           }
           container.innerHTML = freeSlots.map(s => `
@@ -296,7 +303,23 @@
         });
       });
 
+      function handleSectionHash() {
+        const hash = window.location.hash;
+        if (hash === '#lich-su') {
+          const completedTab = document.getElementById('tab-lich-su');
+          if (completedTab && !completedTab.classList.contains('active')) completedTab.click();
+          document.getElementById('lich-hen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (hash === '#ket-qua') {
+          const completedTab = document.getElementById('tab-lich-su');
+          if (completedTab && !completedTab.classList.contains('active')) completedTab.click();
+          document.getElementById('ket-qua').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (hash === '#lich-hen') {
+          document.getElementById('lich-hen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+      window.addEventListener('hashchange', handleSectionHash);
       await loadAppointments();
+      if (window.location.hash) setTimeout(handleSectionHash, 80);
     })();
   </script>
 </body>

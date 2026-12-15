@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 id="welcome-title">Xin chào!</h1>
+        <p class="subtitle" id="dashboard-date"></p>
+      </div>
+      <a class="btn" href="index.html">Đặt lịch khám</a>
+    </div>
+
+    <div id="dashboard-alert" class="alert" role="status"></div>
+
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="kpi-card"><small>Lịch sắp tới</small><strong id="count-upcoming">—</strong></div>
+      <div class="kpi-card"><small>Chờ xác nhận</small><strong id="count-pending">—</strong></div>
+      <div class="kpi-card"><small>Đã khám xong</small><strong id="count-completed">—</strong></div>
+    </div>
+
+    <div class="layout-equal">
+      <section class="card">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">Lịch khám gần nhất</h2>
+          </div>
+          <a href="appointments.html">Xem tất cả</a>
+        </div>
+        <div id="next-appointment">Đang tải…</div>
+      </section>
+
+      <section class="card">
+        <h2>Truy cập nhanh</h2>
+        <div class="quick-links">
+          <a href="index.html"><div><strong>Đặt lịch khám</strong><small>Tìm bác sĩ và giờ còn trống</small></div></a>
+          <a href="appointments.html"><div><strong>Lịch khám của tôi</strong><small>Đổi, hủy lịch và xem lịch sử khám</small></div></a>
+          <a href="appointments.html#ket-qua"><div><strong>Kết quả khám</strong><small>Chẩn đoán và lời dặn của bác sĩ</small></div></a>
+          <a href="profile.html"><div><strong>Hồ sơ cá nhân</strong><small>Thông tin liên hệ và tiền sử bệnh</small></div></a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer id="app-footer"></footer>
+  <script src="../js/mock-api.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    (async function () {
+      const user = await UI.initPage({ root: '..', activeNav: 'patient-dashboard', allowedRoles: ['BENH_NHAN'] });
+      if (!user) return;
+
+      document.getElementById('welcome-title').textContent = `Xin chào, ${user.hoTen || 'bạn'}`;
+      document.getElementById('dashboard-date').textContent =
+        new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+
+      try {
+        const list = await Api.patient.myAppointments();
+        const upcoming = list
+          .filter(a => a.ngay >= UI.todayIso() && !['DA_HUY', 'HOAN_THANH', 'VANG_MAT'].includes(a.trangThai))
+          .sort((a, b) => `${a.ngay} ${a.gioBatDau}`.localeCompare(`${b.ngay} ${b.gioBatDau}`));
+
+        document.getElementById('count-upcoming').textContent = upcoming.length;
+        document.getElementById('count-pending').textContent = list.filter(a => a.trangThai === 'CHO_XAC_NHAN').length;
+        document.getElementById('count-completed').textContent = list.filter(a => a.trangThai === 'HOAN_THANH').length;
+
+        const target = document.getElementById('next-appointment');
+        if (!upcoming.length) {
+          target.innerHTML = '<div>Bạn chưa có lịch khám sắp tới.</div><a class="btn btn-sm" style="margin-top:12px;" href="index.html">Đặt lịch khám</a>';
+        } else {
+          const a = upcoming[0];
+          target.innerHTML = `
+            <div class="next-appt">
+              <div class="next-appt-date"><strong>${UI.esc(UI.formatDateVi(a.ngay))}</strong><span>${UI.esc(a.gioBatDau || '')}</span></div>
+              <div class="next-appt-info">
+                <strong>${UI.esc(a.bacSi || 'Bác sĩ')}</strong>
+                <small>${UI.esc(a.chuyenKhoa || '')}, ${UI.esc(UI.roomName(a))}</small>
+                <div style="margin-top:8px;">${UI.statusBadge(a.trangThai)}</div>
+              </div>
+            </div>
+            <a href="appointments.html" style="display:inline-block;margin-top:14px;">Xem chi tiết</a>`;
+        }
+      } catch (err) {
+        document.getElementById('next-appointment').textContent = 'Chưa tải được lịch khám.';
+        UI.showApiError('dashboard-alert', null, err);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quản trị phòng khám · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Quản trị phòng khám</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -12,7 +12,7 @@
   <main>
     <div class="page-head">
       <div>
-        <h1>Quản trị phòng khám (F14–F17)</h1>
+        <h1>Quản trị phòng khám</h1>
         <p class="subtitle">Tạo ca theo tuần, phân công bác sĩ &amp; phòng, duyệt báo bận và quản lý danh mục.</p>
       </div>
       <button type="button" class="btn-light btn-sm" id="btn-admin-refresh">Làm mới</button>
@@ -21,17 +21,17 @@
     <div id="admin-alert" class="alert" role="status"></div>
 
     <div class="tabs" id="admin-tabs">
-      <button type="button" class="tab-btn active" data-tab="shifts">Ca làm &amp; Phân công (F15–F16)</button>
-      <button type="button" class="tab-btn" data-tab="busy">Duyệt báo bận (F17) <span id="admin-busy-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
-      <button type="button" class="tab-btn" data-tab="catalog">Phòng &amp; Chuyên khoa (F14)</button>
-      <button type="button" class="tab-btn" data-tab="accounts">Tài khoản &amp; Bác sĩ (F14)</button>
+      <button type="button" class="tab-btn active" data-tab="shifts">Ca làm &amp; Phân công</button>
+      <button type="button" class="tab-btn" data-tab="busy">Duyệt báo bận <span id="admin-busy-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
+      <button type="button" class="tab-btn" data-tab="catalog">Phòng &amp; Chuyên khoa</button>
+      <button type="button" class="tab-btn" data-tab="accounts">Tài khoản &amp; Bác sĩ</button>
     </div>
 
     <!-- TAB 1: CA LÀM & PHÂN CÔNG -->
     <div id="tab-shifts">
       <div class="layout" style="margin-bottom:22px;">
         <section class="card">
-          <h2>Tạo ca theo tuần (F15)</h2>
+          <h2>Tạo ca theo tuần</h2>
           <form id="shift-form" novalidate>
             <div class="grid-2">
               <div class="form-group">
@@ -79,7 +79,7 @@
         </section>
 
         <section class="card">
-          <h2>Phân công &amp; Khung giờ ca đang chọn (F16)</h2>
+          <h2>Phân công &amp; Khung giờ ca đang chọn</h2>
           <div id="shift-slots-empty" class="empty-state">
             Bấm vào một ca bên dưới để phân công bác sĩ, phòng và xem danh sách khung giờ 30 phút.
           </div>
@@ -93,7 +93,7 @@
             </div>
 
             <form id="assign-form" novalidate style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;background:var(--surface-soft);">
-              <strong style="display:block;margin-bottom:10px;">Phân công ca (F16)</strong>
+              <strong style="display:block;margin-bottom:10px;">Phân công ca</strong>
               <div class="grid-2">
                 <div class="form-group" style="margin-bottom:8px;">
                   <label for="assign-doc">Bác sĩ *</label>
@@ -131,11 +131,11 @@
       </section>
     </div>
 
-    <!-- TAB 2: DUYỆT BÁO BẬN (F17) -->
+    <!-- TAB 2: DUYỆT BÁO BẬN -->
     <div id="tab-busy" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;">Yêu cầu báo bận của bác sĩ (F17)</h2>
+          <h2 style="margin:0;">Yêu cầu báo bận của bác sĩ</h2>
           <select id="busy-filter" style="width:auto;" aria-label="Lọc trạng thái báo bận">
             <option value="CHO_DUYET">Chờ duyệt</option>
             <option value="">Tất cả</option>
@@ -147,11 +147,11 @@
       </section>
     </div>
 
-    <!-- TAB 3: PHÒNG & CHUYÊN KHOA (F14) -->
+    <!-- TAB 3: PHÒNG & CHUYÊN KHOA -->
     <div id="tab-catalog" style="display:none;">
       <div class="layout-equal">
         <section class="card">
-          <h2>Quản lý Phòng khám (F14)</h2>
+          <h2>Quản lý Phòng khám</h2>
           <form id="room-form" novalidate style="margin-bottom:16px;">
             <div class="grid-2">
               <div class="form-group">
@@ -173,7 +173,7 @@
         </section>
 
         <section class="card">
-          <h2>Quản lý Chuyên khoa (F14)</h2>
+          <h2>Quản lý Chuyên khoa</h2>
           <form id="ck-form" novalidate style="margin-bottom:16px;">
             <div class="grid-2">
               <div class="form-group">
@@ -201,11 +201,11 @@
       </div>
     </div>
 
-    <!-- TAB 4: TÀI KHOẢN & BÁC SĨ (F14) -->
+    <!-- TAB 4: TÀI KHOẢN & BÁC SĨ -->
     <div id="tab-accounts" style="display:none;">
       <div class="layout-equal" style="margin-bottom:22px;">
         <section class="card">
-          <h2>Thêm Bác sĩ mới (F14)</h2>
+          <h2>Thêm Bác sĩ mới</h2>
           <form id="doc-form" novalidate>
             <div class="grid-2">
               <div class="form-group">
@@ -249,7 +249,7 @@
         </section>
 
         <section class="card">
-          <h2>Tạo tài khoản Lễ tân / Quản trị (F14)</h2>
+          <h2>Tạo tài khoản Lễ tân / Quản trị</h2>
           <form id="acc-form" novalidate>
             <div class="grid-2">
               <div class="form-group">
@@ -341,7 +341,7 @@
         document.getElementById('tab-busy').style.display = tab === 'busy' ? 'block' : 'none';
         document.getElementById('tab-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
         document.getElementById('tab-accounts').style.display = tab === 'accounts' ? 'block' : 'none';
-        document.querySelectorAll('.app-nav a').forEach(a => {
+        document.querySelectorAll('.app-nav a, .patient-sidebar nav a').forEach(a => {
           const map = { shifts: 'admin-shifts', busy: 'admin-busy', catalog: 'admin-catalog', accounts: 'admin-accounts' };
           a.classList.toggle('active', a.dataset.navId === map[tab]);
         });
@@ -350,7 +350,7 @@
       document.querySelectorAll('#admin-tabs .tab-btn').forEach(b => {
         b.addEventListener('click', () => {
           const h = { shifts: '', busy: '#bao-ban', catalog: '#danh-muc', accounts: '#tai-khoan' };
-          window.location.hash = h[b.dataset.tab];
+          history.replaceState(null, '', location.pathname + h[b.dataset.tab]);
           switchTab(b.dataset.tab);
         });
       });
@@ -469,7 +469,7 @@
                   <td>${UI.esc(s.gioBatDau)} – ${UI.esc(s.gioKetThuc)}</td>
                   <td>${UI.esc(s.bacSi || 'Chưa phân công')}</td>
                   <td>${UI.esc(s.phong || '—')}</td>
-                  <td>${s.soKhung} khung · ${s.soLich} lịch</td>
+                  <td>${s.soKhung} khung, ${s.soLich} lịch</td>
                   <td>${UI.statusBadge(s.trangThai)}</td>
                 </tr>
               `).join('')}
@@ -490,8 +490,8 @@
         if (!shift) return;
         document.getElementById('shift-slots-empty').style.display = 'none';
         document.getElementById('shift-slots-panel').style.display = 'block';
-        document.getElementById('sel-shift-title').textContent = `${shift.bacSi || 'Chưa phân công'} · ${UI.formatDateVi(shift.ngay)}`;
-        document.getElementById('sel-shift-meta').textContent = `Ca ${shift.gioBatDau}–${shift.gioKetThuc} · Phòng ${shift.phong || '—'}`;
+        document.getElementById('sel-shift-title').textContent = `${shift.bacSi || 'Chưa phân công'}, ${UI.formatDateVi(shift.ngay)}`;
+        document.getElementById('sel-shift-meta').textContent = `Ca ${shift.gioBatDau}–${shift.gioKetThuc}, Phòng ${shift.phong || '—'}`;
         if (shift.bacSiId) document.getElementById('assign-doc').value = String(shift.bacSiId);
         if (shift.phongId) document.getElementById('assign-room').value = String(shift.phongId);
 
@@ -522,7 +522,7 @@
             bacSiId: Number(document.getElementById('assign-doc').value),
             phongId: Number(document.getElementById('assign-room').value)
           });
-          UI.showAlert('admin-alert', 'success', `Đã phân công ${updated.bacSi} · ${updated.phong}.`);
+          UI.showAlert('admin-alert', 'success', `Đã phân công ${updated.bacSi}, ${updated.phong}.`);
           await loadShifts();
         } catch (err) {
           UI.showApiError('admin-alert', null, err);
@@ -541,7 +541,7 @@
         }
       });
 
-      // TAB 2: Duyệt báo bận (F17)
+      // TAB 2: Duyệt báo bận
       async function loadBusyRequests() {
         const box = document.getElementById('admin-busy-list');
         try {
@@ -567,7 +567,7 @@
                   return `
                     <tr>
                       <td><strong>${UI.esc(b.bacSi)}</strong></td>
-                      <td>${UI.formatDateVi(ca.ngay)} · ${UI.esc(ca.gioBatDau)}–${UI.esc(ca.gioKetThuc)}<small style="display:block;color:var(--text-muted);">${UI.esc(ca.phong || '')}</small></td>
+                      <td>${UI.formatDateVi(ca.ngay)}, ${UI.esc(ca.gioBatDau)}–${UI.esc(ca.gioKetThuc)}<small class="meta">${UI.esc(ca.phong || '')}</small></td>
                       <td>${UI.esc(b.lyDo)}</td>
                       <td><strong>${affectedCount}</strong> lịch</td>
                       <td>${UI.statusBadge(b.trangThai)}</td>
@@ -618,8 +618,8 @@
         document.getElementById('rooms-list').innerHTML = rooms.map(r => `
           <div class="detail-row">
             <div>
-              <strong>${UI.esc(r.ma)} · ${UI.esc(r.ten)}</strong>
-              <small style="display:block;">${UI.esc(r.ghiChu || '')}</small>
+              <strong>${UI.esc(r.ma)}, ${UI.esc(r.ten)}</strong>
+              <small class="meta">${UI.esc(r.ghiChu || '')}</small>
             </div>
             <button type="button" class="${r.hoatDong ? 'btn-light' : 'btn-amber'} btn-sm toggle-room-btn" data-id="${r.id}">
               ${r.hoatDong ? 'Đang hoạt động' : 'Ngừng'}
@@ -639,8 +639,8 @@
         document.getElementById('ck-list').innerHTML = specialties.map(c => `
           <div class="detail-row">
             <div>
-              <strong>${UI.esc(c.ma)} · ${UI.esc(c.ten)}</strong>
-              <small style="display:block;">${UI.esc(c.moTa || '')}</small>
+              <strong>${UI.esc(c.ma)}, ${UI.esc(c.ten)}</strong>
+              <small class="meta">${UI.esc(c.moTa || '')}</small>
             </div>
             <button type="button" class="${c.hoatDong ? 'btn-light' : 'btn-amber'} btn-sm toggle-ck-btn" data-id="${c.id}">
               ${c.hoatDong ? 'Đang hoạt động' : 'Ngừng'}
@@ -689,7 +689,7 @@
       async function loadDoctorsAndAccounts() {
         doctors = await Api.admin.doctors();
         document.getElementById('assign-doc').innerHTML = doctors.filter(d => d.kichHoat)
-          .map(d => `<option value="${d.id}">${UI.esc(d.ma)} · ${UI.esc(d.hoTen)} (${UI.esc(d.chuyenKhoa)})</option>`).join('');
+          .map(d => `<option value="${d.id}">${UI.esc(d.ma)}, ${UI.esc(d.hoTen)} (${UI.esc(d.chuyenKhoa)})</option>`).join('');
 
         document.getElementById('doctors-table').innerHTML = doctors.length ? `
           <table class="list-table">
@@ -698,9 +698,9 @@
               ${doctors.map(d => `
                 <tr>
                   <td><strong>${UI.esc(d.ma)}</strong></td>
-                  <td><strong>${UI.esc(d.hoTen)}</strong><small style="display:block;color:var(--text-muted);">${UI.esc(d.hocVi || '')}</small></td>
+                  <td><strong>${UI.esc(d.hoTen)}</strong><small class="meta">${UI.esc(d.hocVi || '')}</small></td>
                   <td>${UI.esc(d.chuyenKhoa)}</td>
-                  <td>${UI.esc(d.email)}<small style="display:block;color:var(--text-muted);">${UI.esc(d.soDienThoai || '')}</small></td>
+                  <td>${UI.esc(d.email)}<small class="meta">${UI.esc(d.soDienThoai || '')}</small></td>
                   <td>${d.kichHoat ? '<span class="badge badge-green">Hoạt động</span>' : '<span class="badge badge-danger">Đã khóa</span>'}</td>
                 </tr>
               `).join('')}
@@ -718,12 +718,12 @@
                 <tr>
                   <td>
                     <strong>${UI.esc(a.hoTen)}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.email)} ${a.soDienThoai ? '· ' + UI.esc(a.soDienThoai) : ''}</small>
+                    <small class="meta">${UI.esc(a.email)} ${a.soDienThoai ? UI.esc(a.soDienThoai) : ''}</small>
                   </td>
                   <td>${UI.esc(UI.ROLE_LABELS[a.vaiTro] || a.vaiTro)}</td>
                   <td>${a.kichHoat ? '<span class="badge badge-green">Đang hoạt động</span>' : '<span class="badge badge-danger">Đã khóa</span>'}</td>
                   <td style="text-align:right;">
-                    ${a.id === user.id ? '<small style="color:var(--text-muted);">Đang đăng nhập</small>' : `
+                    ${a.id === user.id ? '<small class="meta">Đang đăng nhập</small>' : `
                       <button type="button" class="${a.kichHoat ? 'btn-danger' : 'btn-light'} btn-sm toggle-acc-btn" data-id="${a.id}" data-next="${!a.kichHoat}">
                         ${a.kichHoat ? 'Khóa' : 'Mở khóa'}
                       </button>
