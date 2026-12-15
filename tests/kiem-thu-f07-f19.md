@@ -6,6 +6,9 @@
 - Khởi động Backend và mở Frontend qua `http://localhost:8080`.
 - Đăng nhập tài khoản bệnh nhân, bảo đảm API đang ở chế độ `real`.
 
+## Chạy nhanh bằng script
+Sửa `EMAIL_THAT` trong `tests/thu-f07-f19.js` thành Gmail của bạn, dán vào Console (F12) tại `http://localhost:8080`. Script tự làm các bước dưới và in danh sách thư phải nhận. Phần F19 cần chạy trước 16:00.
+
 ## F07 – Email
 1. Tạo lịch cho bệnh nhân có email, đăng nhập lễ tân và xác nhận lịch: bệnh nhân nhận đúng một email xác nhận.
 2. Gọi lại thao tác xác nhận hoặc phát lại cùng sự kiện: không gửi email xác nhận trùng cho cùng phiên bản lịch.
