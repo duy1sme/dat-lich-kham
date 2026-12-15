@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hồ sơ bệnh nhân · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Hồ sơ bệnh nhân</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -12,7 +12,7 @@
   <main>
     <div class="page-head">
       <div>
-        <h1>Hồ sơ cá nhân (F02)</h1>
+        <h1>Hồ sơ cá nhân</h1>
         <p class="subtitle">Cập nhật thông tin liên hệ, BHYT và tiền sử bệnh để bác sĩ nắm rõ khi khám.</p>
       </div>
     </div>
@@ -29,7 +29,7 @@
           </div>
 
           <div class="form-group">
-            <label for="email">Email (không thể đổi)</label>
+            <label for="email">Email</label>
             <input id="email" name="email" type="email" readonly>
           </div>
 
@@ -85,6 +85,7 @@
       if (!user) return;
 
       const form = document.getElementById('profile-form');
+      form.ngaySinh.max = UI.todayIso();
       const btn = document.getElementById('btn-save');
 
       async function loadProfile() {

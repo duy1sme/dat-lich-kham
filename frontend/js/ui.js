@@ -1,5 +1,5 @@
 /**
- * Tiện ích giao diện, phân quyền menu theo vai trò (F01), thông báo lỗi, modal.
+ * Tiện ích giao diện, phân quyền menu theo vai trò, thông báo lỗi, modal.
  */
 (function (global) {
   const ROLE_LABELS = {
@@ -50,6 +50,13 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
 
+  function addDaysIso(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   function formatDateVi(iso) {
     if (!iso) return '—';
     const parts = String(iso).split('-');
@@ -60,7 +67,7 @@
   function homeForRole(role, root = '') {
     const prefix = root ? `${root}/` : '';
     switch (role) {
-      case 'BENH_NHAN': return `${prefix}patient/index.html`;
+      case 'BENH_NHAN': return `${prefix}patient/dashboard.html`;
       case 'LE_TAN': return `${prefix}staff/index.html`;
       case 'BAC_SI': return `${prefix}doctor/index.html`;
       case 'QUAN_TRI': return `${prefix}admin/index.html`;
@@ -88,30 +95,31 @@
     switch (user.vaiTro) {
       case 'BENH_NHAN':
         return [
+          { id: 'patient-dashboard', label: 'Tổng quan', href: `${p}patient/dashboard.html` },
           { id: 'patient-book', label: 'Đặt lịch khám', href: `${p}patient/index.html` },
-          { id: 'patient-list', label: 'Lịch của tôi', href: `${p}patient/appointments.html` },
-          { id: 'patient-profile', label: 'Hồ sơ cá nhân', href: `${p}patient/profile.html` },
-          { id: 'review', label: 'Đánh giá', href: `${p}review/index.html` }
+          { id: 'patient-records', label: 'Lịch khám của tôi', href: `${p}patient/appointments.html` },
+          { id: 'review', label: 'Đánh giá sau khám', href: `${p}review/index.html` },
+          { id: 'patient-profile', label: 'Hồ sơ cá nhân', href: `${p}patient/profile.html` }
         ];
       case 'LE_TAN':
         return [
-          { id: 'staff-main', label: 'Tiếp nhận & Lịch hẹn', href: `${p}staff/index.html` },
-          { id: 'staff-walkin', label: 'Khách không hẹn', href: `${p}staff/index.html#khong-hen` },
-          { id: 'staff-queue', label: 'Hàng chờ', href: `${p}staff/index.html#hang-cho` },
-          { id: 'staff-call', label: 'Cần gọi báo bận', href: `${p}staff/index.html#can-goi` }
+          { id: 'staff-main', label: 'Tổng quan & tiếp nhận', href: `${p}staff/index.html` },
+          { id: 'staff-walkin', label: 'Bệnh nhân vãng lai', href: `${p}staff/index.html#khong-hen` },
+          { id: 'staff-queue', label: 'Danh sách hàng chờ', href: `${p}staff/index.html#hang-cho` },
+          { id: 'staff-call', label: 'Xử lý báo bận', href: `${p}staff/index.html#can-goi` }
         ];
       case 'BAC_SI':
         return [
-          { id: 'doctor-main', label: 'Lịch khám của tôi', href: `${p}doctor/index.html` },
-          { id: 'doctor-busy', label: 'Báo bận', href: `${p}doctor/index.html#bao-ban` },
-          { id: 'doctor-reviews', label: 'Đánh giá của tôi', href: `${p}doctor/index.html#danh-gia` }
+          { id: 'doctor-main', label: 'Tổng quan & lịch khám', href: `${p}doctor/index.html` },
+          { id: 'doctor-busy', label: 'Báo bận ca làm', href: `${p}doctor/index.html#bao-ban` },
+          { id: 'doctor-reviews', label: 'Đánh giá bệnh nhân', href: `${p}doctor/index.html#danh-gia` }
         ];
       case 'QUAN_TRI':
         return [
-          { id: 'admin-shifts', label: 'Ca làm & Phân công', href: `${p}admin/index.html` },
-          { id: 'admin-busy', label: 'Duyệt báo bận', href: `${p}admin/index.html#bao-ban` },
-          { id: 'admin-catalog', label: 'Phòng & Chuyên khoa', href: `${p}admin/index.html#danh-muc` },
-          { id: 'admin-accounts', label: 'Tài khoản & Bác sĩ', href: `${p}admin/index.html#tai-khoan` }
+          { id: 'admin-shifts', label: 'Tổng quan & ca làm', href: `${p}admin/index.html` },
+          { id: 'admin-busy', label: 'Duyệt yêu cầu báo bận', href: `${p}admin/index.html#bao-ban` },
+          { id: 'admin-catalog', label: 'Phòng & chuyên khoa', href: `${p}admin/index.html#danh-muc` },
+          { id: 'admin-accounts', label: 'Tài khoản & bác sĩ', href: `${p}admin/index.html#tai-khoan` }
         ];
       default:
         return [{ id: 'home', label: 'Trang chủ', href: `${p}index.html` }];
@@ -122,21 +130,14 @@
     const { root = '', activeNav = '' } = options || {};
     const p = root ? `${root}/` : '';
     const menus = menuForUser(user, root);
-    const navHtml = menus
+    const navHtml = user ? '' : menus
       .map(m => `<a href="${m.href}" class="${m.id === activeNav ? 'active' : ''}" data-nav-id="${m.id}">${esc(m.label)}</a>`)
       .join('');
 
     const initial = user && user.hoTen ? user.hoTen.trim().split(/\s+/).pop().charAt(0).toUpperCase() : '?';
+    // Đã đăng nhập: tên và nút đăng xuất nằm ở thanh bên (sidebar), không lặp ở đầu trang
     const rightHtml = user
-      ? `
-        <div class="profile-pill">
-          <span class="avatar">${esc(initial)}</span>
-          <div class="profile-meta">
-            <span>${esc(user.hoTen)}</span>
-            <small>${esc(ROLE_LABELS[user.vaiTro] || user.vaiTro)}</small>
-          </div>
-          <button type="button" class="btn-light btn-sm" id="btn-logout">Đăng xuất</button>
-        </div>`
+      ? ''
       : `
         <div class="actions-row">
           <a class="btn btn-light btn-sm" href="${p}auth/login.html">Đăng nhập</a>
@@ -148,13 +149,7 @@
     el.className = 'app-header';
     el.innerHTML = `
       <a class="brand" href="${user ? homeForRole(user.vaiTro, root) : `${p}index.html`}">
-        <span class="brand-icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
-            <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
-          </svg>
-        </span>
-        <span>An Bình</span>
+        <span>Phòng khám An Bình</span>
       </a>
       <nav class="app-nav" aria-label="Điều hướng chính">${navHtml}</nav>
       <div class="header-right">${rightHtml}</div>
@@ -169,55 +164,65 @@
     }
   }
 
+  function renderPatientSidebar(user, options) {
+    const { root = '', activeNav = '' } = options || {};
+    const p = root ? `${root}/` : '';
+    const menus = menuForUser(user, root);
+    document.body.classList.add('workspace-layout');
+    if (user.vaiTro === 'BENH_NHAN') document.body.classList.add('patient-layout');
+    document.body.dataset.role = user.vaiTro;
+    const old = document.getElementById('patient-sidebar');
+    if (old) old.remove();
+    const aside = document.createElement('aside');
+    aside.id = 'patient-sidebar';
+    aside.className = 'patient-sidebar';
+    aside.innerHTML = `
+      <div class="sidebar-user">
+        <span class="sidebar-avatar">${esc((user.hoTen || 'B').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span>
+        <div><strong>${esc(user.hoTen || 'Bệnh nhân')}</strong><small>${esc(ROLE_LABELS[user.vaiTro] || 'Tài khoản')}</small></div>
+      </div>
+      <nav aria-label="Điều hướng khu vực làm việc">${menus.map(m => `<a href="${m.href}" class="${m.id === activeNav ? 'active' : ''}" data-nav-id="${m.id}">${esc(m.label)}</a>`).join('')}</nav>
+      <div class="sidebar-bottom"><a href="#" id="sidebar-logout">Đăng xuất</a></div>`;
+    const main = document.querySelector('main');
+    if (main) document.body.insertBefore(aside, main);
+    // Mục thanh bên trỏ tới một mục trong cùng trang: đổi mục không cuộn trang
+  aside.querySelectorAll('nav a[href*="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const url = new URL(a.href, global.location.href);
+      if (url.pathname !== global.location.pathname) return;
+      e.preventDefault();
+      global.history.replaceState(null, '', url.hash || url.pathname);
+      global.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+  });
+  const logout = aside.querySelector('#sidebar-logout');
+    logout.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await global.Api.auth.logout(); } catch (_) {}
+      global.location.href = `${p}auth/login.html`;
+    });
+  }
+
   function renderFooter() {
     const el = document.getElementById('app-footer');
     if (!el) return;
     el.className = 'app-footer';
-    const mode = global.Api.getMode();
-    const source = global.Api.getResolvedSource();
-    const sourceText = source === 'real' ? 'API thật' : source === 'mock' ? 'Dữ liệu giả (Local)' : 'Tự động';
-
     el.innerHTML = `
       <div class="footer-inner">
-        <span>Phòng khám An Bình · Hệ thống đặt lịch khám bệnh</span>
-        <div class="actions-row">
-          <label class="mode-pill" style="margin:0; font-weight:400;">
-            <span>Nguồn dữ liệu (<strong id="api-source-label">${esc(sourceText)}</strong>):</span>
-            <select id="api-mode-select" aria-label="Chế độ API">
-              <option value="auto" ${mode === 'auto' ? 'selected' : ''}>Tự động</option>
-              <option value="mock" ${mode === 'mock' ? 'selected' : ''}>Dữ liệu giả</option>
-              <option value="real" ${mode === 'real' ? 'selected' : ''}>API thật</option>
-            </select>
-          </label>
-          <button type="button" class="btn-light btn-sm" id="btn-reset-mock" title="Khôi phục dữ liệu mẫu ban đầu">Khôi phục mẫu</button>
-        </div>
+        <span>Phòng khám An Bình, Đặt lịch khám trực tuyến</span>
       </div>
     `;
-
-    const select = document.getElementById('api-mode-select');
-    if (select) {
-      select.addEventListener('change', () => {
-        global.Api.setMode(select.value);
-        global.location.reload();
-      });
-    }
-    const resetBtn = document.getElementById('btn-reset-mock');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (global.MockApi) {
-          global.MockApi.resetDb();
-          global.location.reload();
-        }
-      });
-    }
   }
 
-  function updateFooterSource() {
-    const label = document.getElementById('api-source-label');
-    if (!label) return;
-    const s = global.Api.getResolvedSource();
-    label.textContent = s === 'real' ? 'API thật' : s === 'mock' ? 'Dữ liệu giả (Local)' : 'Tự động';
-  }
+  // Đổi tab hoặc mục thanh bên trong cùng trang: đưa nội dung về đầu trang,
+  // tránh việc trang bị kẹp vị trí cuộn khi nội dung tab mới đang tải
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.tabs .tab-btn, .patient-sidebar nav a[href*="#"]')) {
+      global.scrollTo(0, 0);
+    }
+  });
+
+  function updateFooterSource() {}
 
   async function initPage(options) {
     const { root = '', activeNav = '', allowedRoles = null, redirectIfLoggedIn = false } = options || {};
@@ -261,6 +266,7 @@
       }
     }
 
+    if (user && ['BENH_NHAN', 'LE_TAN', 'BAC_SI', 'QUAN_TRI'].includes(user.vaiTro)) renderPatientSidebar(user, { root, activeNav });
     return user;
   }
 
@@ -310,7 +316,7 @@
   function renderResultHtml(ketQua, title = 'Kết quả khám bệnh') {
     if (!ketQua) return '';
     const kq = ketQua.ketQua || ketQua.trieuChung || '—';
-    const ld = ketQua.loiDan || [ketQua.chiDinh, ketQua.ghiChu].filter(Boolean).join(' · ') || '—';
+    const ld = ketQua.loiDan || [ketQua.chiDinh, ketQua.ghiChu].filter(Boolean).join(', ') || '—';
     return `
       <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--primary-soft);">
         <strong>${esc(title)}</strong>
@@ -330,6 +336,7 @@
     roomName,
     renderResultHtml,
     todayIso,
+    addDaysIso,
     formatDateVi,
     homeForRole,
     initPage,

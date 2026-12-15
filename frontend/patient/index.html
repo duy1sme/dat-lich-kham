@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Đặt lịch khám · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Đặt lịch khám</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -22,7 +22,7 @@
 
     <div class="layout">
       <section class="card">
-        <h2>Chọn lịch khám (F03–F04)</h2>
+        <h2>Chọn lịch khám</h2>
         <div class="grid-2">
           <div class="form-group">
             <label for="ck-select">Chuyên khoa</label>
@@ -39,6 +39,7 @@
         <div class="form-group">
           <label for="book-date">Ngày khám</label>
           <input id="book-date" type="date">
+          <small style="display:block;margin-top:6px;color:var(--text-muted);">Có thể đặt trước tối đa 30 ngày.</small>
         </div>
 
         <div class="form-group">
@@ -81,7 +82,7 @@
         </div>
 
         <div class="note-box">
-          <span>Sau khi đặt, lịch có trạng thái <strong>Chờ xác nhận</strong>. Bạn có thể đổi hoặc hủy trước giờ khám ít nhất 2 giờ.</span>
+          <span>Lịch mới sẽ ở trạng thái <strong>Chờ xác nhận</strong> cho đến khi lễ tân xác nhận. Bạn có thể đổi hoặc hủy trước giờ khám ít nhất 2 giờ.</span>
         </div>
 
         <button type="button" id="btn-confirm-book" class="btn-block" style="margin-top:16px;">Đặt lịch khám</button>
@@ -119,6 +120,7 @@
       const bookBtn = document.getElementById('btn-confirm-book');
 
       dateInput.min = UI.todayIso();
+      dateInput.max = UI.addDaysIso(30);
       dateInput.value = params.get('ngay') || UI.todayIso();
 
       let doctors = [];
@@ -129,7 +131,7 @@
         const doc = doctors.find(d => d.id === Number(docSelect.value));
         const slot = currentSlots.find(s => s.id === selectedSlotId && s.trangThai === 'TRONG');
         document.getElementById('sum-doc').textContent = doc ? UI.formatDoctorName(doc.hocVi, doc.hoTen) : '—';
-        document.getElementById('sum-ck').textContent = doc ? `${doc.chuyenKhoa}${doc.ma ? ' · ' + doc.ma : ''}` : '—';
+        document.getElementById('sum-ck').textContent = doc ? `${doc.chuyenKhoa}${doc.ma ? ', ' + doc.ma : ''}` : '—';
         document.getElementById('sum-icon').textContent = doc ? doc.hoTen.split(/\s+/).pop().charAt(0).toUpperCase() : 'BS';
         document.getElementById('sum-room').textContent = slot ? (slot.phong || '—') : 'Theo ca chọn';
         document.getElementById('sum-date').textContent = UI.formatDateVi(dateInput.value);
@@ -245,8 +247,12 @@
       docSelect.addEventListener('change', () => { selectedSlotId = null; loadSlots(); });
       dateInput.addEventListener('change', () => { selectedSlotId = null; loadSlots(); });
 
-      await loadSpecialties();
-      await loadDoctors(params.get('bacSiId'));
+      try {
+        await loadSpecialties();
+        await loadDoctors(params.get('bacSiId'));
+      } catch (err) {
+        UI.showApiError('book-alert', null, err);
+      }
     })();
   </script>
 </body>

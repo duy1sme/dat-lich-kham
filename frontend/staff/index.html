@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lễ tân · Phòng khám An Bình</title>
-  <link rel="stylesheet" href="../css/app.css">
+  <title>Lễ tân</title>
+  <link rel="stylesheet" href="../css/app.css?v=6">
 </head>
 <body>
   <header id="app-header"></header>
@@ -12,7 +12,7 @@
   <main>
     <div class="page-head">
       <div>
-        <h1>Tiếp nhận bệnh nhân (F08–F10, F18)</h1>
+        <h1>Tiếp nhận bệnh nhân</h1>
         <p class="subtitle">Xác nhận lịch hẹn, check-in cấp số thứ tự, tiếp nhận khách không hẹn và gọi điện xử lý báo bận.</p>
       </div>
       <button type="button" class="btn-light btn-sm" id="btn-refresh-all">Làm mới dữ liệu</button>
@@ -21,10 +21,10 @@
     <div id="staff-alert" class="alert" role="status"></div>
 
     <div class="tabs" id="staff-tabs">
-      <button type="button" class="tab-btn active" data-tab="reception">Tiếp nhận &amp; Lịch hẹn (F08–F09)</button>
-      <button type="button" class="tab-btn" data-tab="walkin">Khách không hẹn (F10)</button>
-      <button type="button" class="tab-btn" data-tab="queue">Hàng chờ theo số (F09)</button>
-      <button type="button" class="tab-btn" data-tab="call">Cần gọi báo bận (F18) <span id="call-count-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
+      <button type="button" class="tab-btn active" data-tab="reception">Tiếp nhận &amp; Lịch hẹn</button>
+      <button type="button" class="tab-btn" data-tab="walkin">Khách không hẹn</button>
+      <button type="button" class="tab-btn" data-tab="queue">Hàng chờ theo số</button>
+      <button type="button" class="tab-btn" data-tab="call">Cần gọi báo bận <span id="call-count-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
     </div>
 
     <!-- TAB 1: TIẾP NHẬN -->
@@ -71,7 +71,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: KHÁCH KHÔNG HẸN (F10) -->
+    <!-- TAB 2: KHÁCH KHÔNG HẸN -->
     <div id="tab-walkin" style="display:none;">
       <div class="layout-equal">
         <section class="card">
@@ -116,9 +116,9 @@
         </section>
 
         <section class="card">
-          <h2>2. Xếp khung giờ trống hôm nay (F10)</h2>
+          <h2>2. Xếp khung giờ trống hôm nay</h2>
           <div class="note-box" style="margin-top:0;margin-bottom:14px;">
-            <span>Khách không hẹn chỉ được xếp vào khung giờ còn trống trong ngày hôm nay (BR08).</span>
+            <span>Khách không hẹn chỉ được xếp vào khung giờ còn trống trong ngày hôm nay .</span>
           </div>
           <div class="detail-row" style="margin-bottom:12px;">
             <small>Bệnh nhân đã chọn</small>
@@ -146,7 +146,7 @@
     <div id="tab-queue" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;">Hàng chờ theo số thứ tự (F09)</h2>
+          <h2 style="margin:0;">Hàng chờ theo số thứ tự</h2>
           <div class="actions-row">
             <input id="q-date" type="date" style="width:auto;" aria-label="Ngày hàng chờ">
             <select id="q-doc" style="width:auto;" aria-label="Bác sĩ hàng chờ">
@@ -158,11 +158,11 @@
       </section>
     </div>
 
-    <!-- TAB 4: CẦN GỌI BÁO BẬN (F18) -->
+    <!-- TAB 4: CẦN GỌI BÁO BẬN -->
     <div id="tab-call" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;">Danh sách cần gọi điện khi bác sĩ báo bận dưới 24 giờ (F18)</h2>
+          <h2 style="margin:0;">Danh sách cần gọi điện khi bác sĩ báo bận dưới 24 giờ</h2>
           <select id="c-status" style="width:auto;" aria-label="Trạng thái gọi">
             <option value="">Cần gọi &amp; Chưa liên lạc được</option>
             <option value="CAN_GOI">Cần gọi</option>
@@ -200,7 +200,7 @@
         document.getElementById('tab-walkin').style.display = tab === 'walkin' ? 'block' : 'none';
         document.getElementById('tab-queue').style.display = tab === 'queue' ? 'block' : 'none';
         document.getElementById('tab-call').style.display = tab === 'call' ? 'block' : 'none';
-        document.querySelectorAll('.app-nav a').forEach(a => {
+        document.querySelectorAll('.app-nav a, .patient-sidebar nav a').forEach(a => {
           const map = { reception: 'staff-main', walkin: 'staff-walkin', queue: 'staff-queue', call: 'staff-call' };
           a.classList.toggle('active', a.dataset.navId === map[tab]);
         });
@@ -209,7 +209,7 @@
       document.querySelectorAll('#staff-tabs .tab-btn').forEach(b => {
         b.addEventListener('click', () => {
           const hashMap = { reception: '', walkin: '#khong-hen', queue: '#hang-cho', call: '#can-goi' };
-          window.location.hash = hashMap[b.dataset.tab];
+          history.replaceState(null, '', location.pathname + hashMap[b.dataset.tab]);
           switchTab(b.dataset.tab);
         });
       });
@@ -282,7 +282,7 @@
                   </td>
                   <td>
                     <strong>${UI.esc(UI.patientName(a))}</strong>
-                    <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(a.bacSi)}</small>
+                    <small class="meta">${UI.esc(a.maLich)}, ${UI.esc(a.bacSi)}</small>
                   </td>
                   <td>${UI.statusBadge(a.trangThai)}</td>
                 </tr>
@@ -317,22 +317,22 @@
             ${a.soThuTu != null ? `<span class="queue-num">Số thứ tự: ${a.soThuTu}</span>` : ''}
           </div>
           <h3>${UI.esc(UI.patientName(a))}</h3>
-          <small style="color:var(--text-muted);">${UI.esc(a.maLich)} · SĐT: ${UI.esc(a.soDienThoai || '—')}</small>
+          <small class="meta">${UI.esc(a.maLich)}, SĐT: ${UI.esc(a.soDienThoai || '—')}</small>
 
           <div style="margin-top:14px;">
             <div class="detail-row"><small>Bác sĩ</small><strong>${UI.esc(a.bacSi)}</strong></div>
             <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(UI.roomName(a))}</strong></div>
-            <div class="detail-row"><small>Ngày &amp; giờ hẹn</small><strong>${UI.formatDateVi(a.ngay)} · ${UI.esc(a.gioBatDau)}–${UI.esc(a.gioKetThuc || '')}</strong></div>
+            <div class="detail-row"><small>Ngày &amp; giờ hẹn</small><strong>${UI.formatDateVi(a.ngay)}, ${UI.esc(a.gioBatDau)}–${UI.esc(a.gioKetThuc || '')}</strong></div>
             <div class="detail-row"><small>Lý do khám</small><strong>${UI.esc(a.lyDoKham || '—')}</strong></div>
           </div>
 
           <div class="note-box">
-            <span>Đối chiếu họ tên và mã lịch khi xác nhận hoặc check-in. Lịch chưa check-in sẽ tự động chuyển Vắng mặt lúc 23:59 (BR10).</span>
+            <span>Đối chiếu họ tên và mã lịch khi xác nhận hoặc check-in. Lịch chưa check-in sẽ tự động chuyển Vắng mặt lúc 23:59.</span>
           </div>
 
           <div style="margin-top:16px;display:grid;gap:10px;">
-            ${canConfirm ? `<button type="button" id="btn-confirm">Xác nhận lịch hẹn (F08)</button>` : ''}
-            ${canCheckIn ? `<button type="button" id="btn-checkin">Check-in &amp; Cấp số thứ tự (F09)</button>` : ''}
+            ${canConfirm ? `<button type="button" id="btn-confirm">Xác nhận lịch hẹn</button>` : ''}
+            ${canCheckIn ? `<button type="button" id="btn-checkin">Check-in &amp; Cấp số thứ tự</button>` : ''}
             ${canCancel ? `
               <button type="button" class="btn-danger" id="btn-staff-cancel">Hủy lịch hộ</button>
               <div id="cancel-reason-wrap" style="display:none;margin-top:6px;">
@@ -377,7 +377,7 @@
         });
       }
 
-      // Walk-in (F10)
+      // Walk-in
       function renderSelectedWalkinPatient() {
         const el = document.getElementById('wk-selected-patient');
         el.textContent = walkinPatient
@@ -389,20 +389,20 @@
         const q = document.getElementById('wk-search').value.trim();
         const box = document.getElementById('wk-patient-results');
         if (!q) {
-          box.innerHTML = '<small style="color:var(--text-muted);">Nhập tên hoặc số điện thoại để tìm hồ sơ có sẵn.</small>';
+          box.innerHTML = '<small class="meta">Nhập tên hoặc số điện thoại để tìm hồ sơ có sẵn.</small>';
           return;
         }
         try {
           const list = await Api.staff.searchPatients(q);
           if (!list.length) {
-            box.innerHTML = '<small style="color:var(--text-muted);">Không tìm thấy hồ sơ phù hợp. Tạo hồ sơ mới bên dưới.</small>';
+            box.innerHTML = '<small class="meta">Không tìm thấy hồ sơ phù hợp. Tạo hồ sơ mới bên dưới.</small>';
             return;
           }
           box.innerHTML = list.map(p => `
             <div class="detail-row">
               <div>
                 <strong>${UI.esc(p.hoTen)}</strong>
-                <small style="display:block;">${UI.esc(p.soDienThoai || '—')} ${p.email ? '· ' + UI.esc(p.email) : ''}</small>
+                <small class="meta">${UI.esc(p.soDienThoai || '—')} ${p.email ? UI.esc(p.email) : ''}</small>
               </div>
               <button type="button" class="btn-light btn-sm select-wk-btn" data-pid="${p.id}">Chọn</button>
             </div>
@@ -423,14 +423,14 @@
         const box = document.getElementById('wk-slots');
         walkinSlotId = null;
         if (!docId) {
-          box.innerHTML = '<small style="color:var(--text-muted);">Chưa chọn bác sĩ.</small>';
+          box.innerHTML = '<small class="meta">Chưa chọn bác sĩ.</small>';
           return;
         }
         try {
           const slots = await Api.public.slots(Number(docId), today);
           const free = slots.filter(s => s.trangThai === 'TRONG');
           if (!free.length) {
-            box.innerHTML = '<small style="color:var(--text-muted);">Hôm nay bác sĩ không còn khung giờ trống.</small>';
+            box.innerHTML = '<small class="meta">Hôm nay bác sĩ không còn khung giờ trống.</small>';
             return;
           }
           box.innerHTML = free.map(sl => `
@@ -492,7 +492,7 @@
           UI.showAlert('staff-alert', 'success', `Đã tạo lịch khách không hẹn ${appt.maLich} (${appt.trangThai}).`);
           createdBox.style.display = 'block';
           createdBox.innerHTML = `
-            <strong>Đã xếp lịch ${UI.esc(appt.maLich)}</strong> · ${UI.esc(UI.patientName(appt))} (${UI.esc(appt.gioBatDau)})
+            <strong>Đã xếp lịch ${UI.esc(appt.maLich)}</strong>, ${UI.esc(UI.patientName(appt))} (${UI.esc(appt.gioBatDau)})
             <div style="margin-top:8px;">
               <button type="button" class="btn-sm" id="btn-wk-checkin">Check-in &amp; Cấp STT ngay</button>
             </div>
@@ -535,7 +535,7 @@
                     <td><span class="queue-num">${x.soThuTu}</span></td>
                     <td><strong>${UI.esc(x.maLich)}</strong></td>
                     <td>${UI.esc(UI.patientName(x))}</td>
-                    <td>${UI.esc(x.bacSi || '')} · ${UI.esc(UI.roomName(x))}</td>
+                    <td>${UI.esc(x.bacSi || '')}, ${UI.esc(UI.roomName(x))}</td>
                     <td>${UI.esc(x.gioBatDau || '')}</td>
                     <td>${UI.statusBadge(x.trangThai)}</td>
                   </tr>
@@ -571,11 +571,11 @@
                   <tr>
                     <td>
                       <strong>${UI.esc(UI.patientName(c.lichHen))}</strong>
-                      <small style="display:block;color:var(--text-muted);">${UI.esc(c.lichHen ? c.lichHen.soDienThoai : '')}</small>
+                      <small class="meta">${UI.esc(c.lichHen ? c.lichHen.soDienThoai : '')}</small>
                     </td>
                     <td>
                       <strong>${UI.esc(c.lichHen ? c.lichHen.maLich : '')}</strong>
-                      <small style="display:block;color:var(--text-muted);">${UI.esc(c.lichHen ? c.lichHen.bacSi : '')} · ${UI.formatDateVi(c.lichHen ? c.lichHen.ngay : '')} ${UI.esc(c.lichHen ? c.lichHen.gioBatDau : '')}</small>
+                      <small class="meta">${UI.esc(c.lichHen ? c.lichHen.bacSi : '')}, ${UI.formatDateVi(c.lichHen ? c.lichHen.ngay : '')} ${UI.esc(c.lichHen ? c.lichHen.gioBatDau : '')}</small>
                     </td>
                     <td>${c.phutBaoTruoc} phút</td>
                     <td>${UI.statusBadge(c.trangThai)}</td>

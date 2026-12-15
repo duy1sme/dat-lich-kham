@@ -9,15 +9,18 @@ import vn.btl.datlichkham.entity.CaLam;
 import vn.btl.datlichkham.entity.KetQuaKham;
 import vn.btl.datlichkham.entity.LichHen;
 import vn.btl.datlichkham.repository.KetQuaKhamRepository;
+import vn.btl.datlichkham.repository.DanhGiaRepository;
 
 /** Doi LichHen (entity) thanh LichHenResponse (JSON). Goi trong transaction de doc duoc quan he LAZY. */
 @Component
 public class LichHenMapper {
 
     private final KetQuaKhamRepository ketQuaKhamRepository;
+    private final DanhGiaRepository danhGiaRepository;
 
-    public LichHenMapper(KetQuaKhamRepository ketQuaKhamRepository) {
+    public LichHenMapper(KetQuaKhamRepository ketQuaKhamRepository, DanhGiaRepository danhGiaRepository) {
         this.ketQuaKhamRepository = ketQuaKhamRepository;
+        this.danhGiaRepository = danhGiaRepository;
     }
 
     public LichHenResponse tu(LichHen l) {
@@ -38,6 +41,6 @@ public class LichHenMapper {
                 ca.getId(),
                 l.getBenhNhan().getId(), l.getBenhNhan().getHoTen(), DinhDang.rong(l.getBenhNhan().getSoDienThoai()),
                 DinhDang.rong(l.getLyDoKham()), l.getSoThuTu(), l.getPhienBan(), l.getTaiKhamTuId(),
-                l.getLyDoHuy(), kq != null, ketQua);
+                l.getLyDoHuy(), kq != null, danhGiaRepository.existsByLichHenId(l.getId()), ketQua);
     }
 }

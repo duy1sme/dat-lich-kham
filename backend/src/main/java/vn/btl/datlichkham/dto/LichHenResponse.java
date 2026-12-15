@@ -10,5 +10,5 @@ public record LichHenResponse(
         Long bacSiId, String bacSi, String chuyenKhoa, String phong, Long caLamId,
         Long benhNhanId, String hoTenBenhNhan, String soDienThoai,
         String lyDoKham, Integer soThuTu, int phienBan, Long taiKhamTuId, String lyDoHuy,
-        boolean coKetQua, KetQuaResponse ketQua
+        boolean coKetQua, boolean daDanhGia, KetQuaResponse ketQua
 ) { }

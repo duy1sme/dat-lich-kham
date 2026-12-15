@@ -1,8 +1,8 @@
 /**
  * Lớp gọi API dùng chung cho toàn bộ Frontend (theo docs/api.md).
- * Hỗ trợ 3 chế độ qua localStorage('dlk_api_mode'):
- *  - 'auto' (mặc định): thử gọi API thật, nếu Backend chưa có endpoint (404 / lỗi mạng / Spring Security ngày 1) thì tự chuyển sang MockApi.
- *  - 'real': chỉ gọi API thật, hiển thị lỗi thật rõ ràng.
+ * Hỗ trợ 2 chế độ qua localStorage('dlk_api_mode'):
+ *  - 'real' (mặc định): chỉ gọi API thật, hiển thị lỗi thật rõ ràng.
+
  *  - 'mock': chỉ dùng MockApi (dữ liệu giả lưu trong localStorage).
  */
 (function (global) {
@@ -21,11 +21,11 @@
 
   function getMode() {
     const m = localStorage.getItem(MODE_KEY);
-    return ['auto', 'real', 'mock'].includes(m) ? m : 'auto';
+    return m === 'mock' ? 'mock' : 'real';
   }
 
   function setMode(mode) {
-    if (['auto', 'real', 'mock'].includes(mode)) {
+    if (['real', 'mock'].includes(mode)) {
       localStorage.setItem(MODE_KEY, mode);
       resolvedSource = null;
     }
@@ -35,8 +35,7 @@
     const m = getMode();
     if (m === 'mock') return 'mock';
     if (m === 'real') return 'real';
-    if (global.location.protocol === 'file:') return 'mock';
-    return resolvedSource || 'auto';
+    return resolvedSource || 'real';
   }
 
   function buildQuery(params) {
@@ -62,10 +61,7 @@
 
   async function request(method, path, body) {
     const mode = getMode();
-    if (mode === 'mock' || (mode === 'auto' && global.location.protocol === 'file:')) {
-      return callMock(method, path, body);
-    }
-    if (mode === 'auto' && resolvedSource === 'mock') {
+    if (mode === 'mock') {
       return callMock(method, path, body);
     }
 
@@ -83,9 +79,6 @@
     try {
       res = await fetch(path, opts);
     } catch (networkErr) {
-      if (mode === 'auto') {
-        return callMock(method, path, body);
-      }
       throw new ApiError(0, 'MAT_KET_NOI', 'Không kết nối được tới máy chủ Backend.');
     }
 
@@ -102,19 +95,9 @@
       }
     }
 
-    // Nếu backend mới ở khung ngày 1 (trả 404 hoặc 401/403 mặc định không có maLoi)
-    const isRealApiError = data && typeof data === 'object' && 'maLoi' in data;
-    const isStubSecurityOrMissing =
-      !res.ok &&
-      !isRealApiError &&
-      (res.status === 404 || res.status === 401 || res.status === 403 || res.status === 405);
-
-    if (mode === 'auto' && isStubSecurityOrMissing) {
-      return callMock(method, path, body);
-    }
 
     if (!res.ok) {
-      if (isRealApiError) {
+      if (data && data.maLoi) {
         resolvedSource = 'real';
         throw new ApiError(res.status, data.maLoi, data.thongBao, data.truongLoi);
       }

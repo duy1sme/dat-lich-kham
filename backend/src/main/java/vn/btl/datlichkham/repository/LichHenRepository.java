@@ -61,6 +61,8 @@ public interface LichHenRepository extends JpaRepository<LichHen, Long> {
     /** F18: lich con hieu luc trong ca bi bao ban. */
     List<LichHen> findByCaLamIdAndTrangThaiInOrderByThoiGianKhamAsc(Long caLamId, Collection<TrangThaiLich> trangThai);
 
+    List<LichHen> findByThoiGianKhamGreaterThanEqualAndThoiGianKhamLessThanAndTrangThaiIn(LocalDateTime tu, LocalDateTime den, Collection<TrangThaiLich> trangThai);
+
     long countByCaLamId(Long caLamId);
 
     long countByCaLamIdAndTrangThaiIn(Long caLamId, Collection<TrangThaiLich> trangThai);
