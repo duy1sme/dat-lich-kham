@@ -35,20 +35,63 @@
 
         <p style="margin-top:16px;text-align:center;color:var(--text-muted);">
           Chưa có tài khoản bệnh nhân? <a href="register.html"><strong>Đăng ký ngay</strong></a>
+          · <a href="#" id="link-forgot"><strong>Quên mật khẩu?</strong></a>
         </p>
 
         <div class="demo-box">
           <small style="color:var(--text-muted);font-weight:600;">Đăng nhập nhanh tài khoản mẫu (mật khẩu: <code>123456</code>):</small>
           <div class="demo-grid">
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="benhnhan@anbinh.vn">Bệnh nhân (Lê Bảo An)</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="letan@anbinh.vn">Lễ tân (Trần Nhật Vy)</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="bacsi@anbinh.vn">Bác sĩ (BS. Phan Minh An)</button>
-            <button type="button" class="btn-light btn-sm demo-btn" data-email="quantri@anbinh.vn">Quản trị (Lê Thanh Hà)</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="benhnhan@test.vn">Bệnh nhân Test</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="letan@test.vn">Lễ tân Test</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="bacsi@test.vn">BS. Test</button>
+            <button type="button" class="btn-light btn-sm demo-btn" data-email="quantri@test.vn">Quản trị Test</button>
           </div>
         </div>
       </section>
     </div>
   </main>
+
+  <!-- Modal Quên mật khẩu (UC01c) -->
+  <div class="modal-backdrop" id="modal-forgot">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3>Quên mật khẩu (UC01c)</h3>
+        <button type="button" class="modal-close" id="btn-close-forgot">&times;</button>
+      </div>
+      <div id="forgot-alert" class="alert" role="status"></div>
+
+      <form id="forgot-send-form" novalidate>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fg-kenh">Kênh nhận mã</label>
+            <select id="fg-kenh" name="kenh">
+              <option value="EMAIL">Email</option>
+              <option value="SMS">SMS (log demo)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fg-id">Email hoặc Số điện thoại *</label>
+            <input id="fg-id" name="dinhDanh" type="text" placeholder="benhnhan@test.vn hoặc 0901..." required>
+          </div>
+        </div>
+        <button type="submit" class="btn-light btn-block" id="btn-send-code">Gửi mã xác minh (6 chữ số)</button>
+      </form>
+
+      <form id="forgot-reset-form" novalidate style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fg-code">Mã xác minh *</label>
+            <input id="fg-code" name="maXacMinh" type="text" maxlength="6" placeholder="123456" required>
+          </div>
+          <div class="form-group">
+            <label for="fg-newpass">Mật khẩu mới *</label>
+            <input id="fg-newpass" name="matKhauMoi" type="password" placeholder="Tối thiểu 6 ký tự" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-block" id="btn-reset-pass">Đặt lại mật khẩu</button>
+      </form>
+    </div>
+  </div>
 
   <footer id="app-footer"></footer>
 
@@ -105,6 +148,55 @@
           form.matKhau.value = '123456';
           performLogin(form.email.value, form.matKhau.value);
         });
+      });
+
+      const forgotModal = document.getElementById('modal-forgot');
+      document.getElementById('link-forgot').addEventListener('click', (e) => {
+        e.preventDefault();
+        UI.showAlert('forgot-alert', '', '');
+        document.getElementById('fg-id').value = form.email.value.trim();
+        forgotModal.classList.add('open');
+      });
+      document.getElementById('btn-close-forgot').addEventListener('click', () => {
+        forgotModal.classList.remove('open');
+      });
+
+      document.getElementById('forgot-send-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.showAlert('forgot-alert', '', '');
+        const dinhDanh = document.getElementById('fg-id').value.trim();
+        const kenh = document.getElementById('fg-kenh').value;
+        if (!dinhDanh) {
+          UI.showAlert('forgot-alert', 'error', 'Vui lòng nhập email hoặc số điện thoại.');
+          return;
+        }
+        try {
+          const res = await Api.auth.forgotPassword({ dinhDanh, kenh });
+          UI.showAlert('forgot-alert', 'success', res.thongBao);
+        } catch (err) {
+          UI.showApiError('forgot-alert', null, err);
+        }
+      });
+
+      document.getElementById('forgot-reset-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.showAlert('forgot-alert', '', '');
+        const dinhDanh = document.getElementById('fg-id').value.trim();
+        const maXacMinh = document.getElementById('fg-code').value.trim();
+        const matKhauMoi = document.getElementById('fg-newpass').value;
+        if (!dinhDanh || !maXacMinh || matKhauMoi.length < 6) {
+          UI.showAlert('forgot-alert', 'error', 'Vui lòng nhập đủ thông tin (mật khẩu tối thiểu 6 ký tự).');
+          return;
+        }
+        try {
+          await Api.auth.resetPassword({ dinhDanh, maXacMinh, matKhauMoi });
+          forgotModal.classList.remove('open');
+          UI.showAlert('login-alert', 'success', 'Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
+          if (dinhDanh.includes('@')) form.email.value = dinhDanh;
+          form.matKhau.value = '';
+        } catch (err) {
+          UI.showApiError('forgot-alert', null, err);
+        }
       });
     })();
   </script>

@@ -13,7 +13,7 @@
     <div class="page-head">
       <div>
         <h1>Tiếp nhận bệnh nhân (F08–F10, F18)</h1>
-        <p class="subtitle">Xác nhận lịch hẹn, check-in cấp số thứ tự, theo dõi hàng chờ và xử lý báo bận.</p>
+        <p class="subtitle">Xác nhận lịch hẹn, check-in cấp số thứ tự, tiếp nhận khách không hẹn và gọi điện xử lý báo bận.</p>
       </div>
       <button type="button" class="btn-light btn-sm" id="btn-refresh-all">Làm mới dữ liệu</button>
     </div>
@@ -22,8 +22,9 @@
 
     <div class="tabs" id="staff-tabs">
       <button type="button" class="tab-btn active" data-tab="reception">Tiếp nhận &amp; Lịch hẹn (F08–F09)</button>
-      <button type="button" class="tab-btn" data-tab="queue">Hàng chờ theo số (F10)</button>
-      <button type="button" class="tab-btn" data-tab="busy">Báo bận cần xử lý (F18) <span id="busy-count-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
+      <button type="button" class="tab-btn" data-tab="walkin">Khách không hẹn (F10)</button>
+      <button type="button" class="tab-btn" data-tab="queue">Hàng chờ theo số (F09)</button>
+      <button type="button" class="tab-btn" data-tab="call">Cần gọi báo bận (F18) <span id="call-count-pill" class="badge badge-amber" style="margin-left:4px;display:none;">0</span></button>
     </div>
 
     <!-- TAB 1: TIẾP NHẬN -->
@@ -41,7 +42,6 @@
               <option value="CHO_XAC_NHAN">Chờ xác nhận</option>
               <option value="DA_XAC_NHAN">Đã xác nhận</option>
               <option value="DA_CHECK_IN">Đã check-in</option>
-              <option value="DANG_KHAM">Đang khám</option>
               <option value="HOAN_THANH">Hoàn thành</option>
               <option value="DA_HUY">Đã hủy</option>
               <option value="VANG_MAT">Vắng mặt</option>
@@ -65,17 +65,88 @@
 
         <section class="card">
           <h2>Chi tiết tiếp nhận</h2>
-          <div id="st-detail-empty" class="empty-state">Chọn một lịch hẹn bên trái để xác nhận, check-in hoặc xử lý.</div>
+          <div id="st-detail-empty" class="empty-state">Chọn một lịch hẹn bên trái để xác nhận, check-in hoặc hủy lịch.</div>
           <div id="st-detail" style="display:none;"></div>
         </section>
       </div>
     </div>
 
-    <!-- TAB 2: HÀNG CHỜ -->
+    <!-- TAB 2: KHÁCH KHÔNG HẸN (F10) -->
+    <div id="tab-walkin" style="display:none;">
+      <div class="layout-equal">
+        <section class="card">
+          <h2>1. Tìm hoặc tạo hồ sơ bệnh nhân</h2>
+          <div class="actions-row" style="margin-bottom:12px;">
+            <input id="wk-search" type="text" placeholder="Tìm theo tên, SĐT hoặc email…" style="flex:1;">
+            <button type="button" class="btn-light btn-sm" id="btn-wk-search">Tìm</button>
+          </div>
+          <div id="wk-patient-results" style="margin-bottom:14px;"></div>
+
+          <div style="padding-top:14px;border-top:1px solid var(--border);">
+            <h3>Hoặc tạo hồ sơ khách mới</h3>
+            <form id="wk-new-patient-form" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="wk-name">Họ và tên *</label>
+                  <input id="wk-name" name="hoTen" type="text" placeholder="Nguyễn Văn A" required>
+                  <div class="field-error" data-error-for="hoTen"></div>
+                </div>
+                <div class="form-group">
+                  <label for="wk-phone">Số điện thoại *</label>
+                  <input id="wk-phone" name="soDienThoai" type="tel" placeholder="0901234567" required>
+                  <div class="field-error" data-error-for="soDienThoai"></div>
+                </div>
+                <div class="form-group">
+                  <label for="wk-dob">Ngày sinh</label>
+                  <input id="wk-dob" name="ngaySinh" type="date">
+                </div>
+                <div class="form-group">
+                  <label for="wk-gender">Giới tính</label>
+                  <select id="wk-gender" name="gioiTinh">
+                    <option value="">Không rõ</option>
+                    <option value="NAM">Nam</option>
+                    <option value="NU">Nữ</option>
+                    <option value="KHAC">Khác</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-light btn-block">Tạo hồ sơ mới</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. Xếp khung giờ trống hôm nay (F10)</h2>
+          <div class="note-box" style="margin-top:0;margin-bottom:14px;">
+            <span>Khách không hẹn chỉ được xếp vào khung giờ còn trống trong ngày hôm nay (BR08).</span>
+          </div>
+          <div class="detail-row" style="margin-bottom:12px;">
+            <small>Bệnh nhân đã chọn</small>
+            <strong id="wk-selected-patient">Chưa chọn hồ sơ</strong>
+          </div>
+          <div class="form-group">
+            <label for="wk-doc">Chọn bác sĩ</label>
+            <select id="wk-doc"></select>
+          </div>
+          <div class="form-group">
+            <label>Khung giờ còn trống hôm nay</label>
+            <div id="wk-slots" class="slots-grid"></div>
+          </div>
+          <div class="form-group">
+            <label for="wk-reason">Lý do khám</label>
+            <input id="wk-reason" type="text" placeholder="Khám trực tiếp tại quầy…">
+          </div>
+          <button type="button" class="btn-block" id="btn-create-walkin">Tạo lịch khách không hẹn</button>
+          <div id="wk-created-box" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:var(--green-bg);color:var(--green-text);"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 3: HÀNG CHỜ -->
     <div id="tab-queue" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;">Hàng chờ theo số thứ tự (F10)</h2>
+          <h2 style="margin:0;">Hàng chờ theo số thứ tự (F09)</h2>
           <div class="actions-row">
             <input id="q-date" type="date" style="width:auto;" aria-label="Ngày hàng chờ">
             <select id="q-doc" style="width:auto;" aria-label="Bác sĩ hàng chờ">
@@ -87,19 +158,19 @@
       </section>
     </div>
 
-    <!-- TAB 3: BÁO BẬN -->
-    <div id="tab-busy" style="display:none;">
+    <!-- TAB 4: CẦN GỌI BÁO BẬN (F18) -->
+    <div id="tab-call" style="display:none;">
       <section class="card">
         <div class="actions-row" style="justify-content:space-between;margin-bottom:14px;">
-          <h2 style="margin:0;">Yêu cầu báo bận của bác sĩ (F18)</h2>
-          <select id="b-status" style="width:auto;" aria-label="Trạng thái báo bận">
-            <option value="CHO_XU_LY">Chờ xử lý</option>
-            <option value="">Tất cả</option>
-            <option value="DA_XU_LY">Đã duyệt</option>
-            <option value="TU_CHOI">Từ chối</option>
+          <h2 style="margin:0;">Danh sách cần gọi điện khi bác sĩ báo bận dưới 24 giờ (F18)</h2>
+          <select id="c-status" style="width:auto;" aria-label="Trạng thái gọi">
+            <option value="">Cần gọi &amp; Chưa liên lạc được</option>
+            <option value="CAN_GOI">Cần gọi</option>
+            <option value="CHUA_LIEN_LAC_DUOC">Chưa liên lạc được</option>
+            <option value="DA_LIEN_HE">Đã liên hệ</option>
           </select>
         </div>
-        <div id="busy-list"></div>
+        <div id="call-list"></div>
       </section>
     </div>
   </main>
@@ -120,29 +191,33 @@
 
       let appointments = [];
       let selectedId = null;
+      let walkinPatient = null;
+      let walkinSlotId = null;
 
       function switchTab(tab) {
         document.querySelectorAll('#staff-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         document.getElementById('tab-reception').style.display = tab === 'reception' ? 'block' : 'none';
+        document.getElementById('tab-walkin').style.display = tab === 'walkin' ? 'block' : 'none';
         document.getElementById('tab-queue').style.display = tab === 'queue' ? 'block' : 'none';
-        document.getElementById('tab-busy').style.display = tab === 'busy' ? 'block' : 'none';
+        document.getElementById('tab-call').style.display = tab === 'call' ? 'block' : 'none';
         document.querySelectorAll('.app-nav a').forEach(a => {
-          const map = { reception: 'staff-main', queue: 'staff-queue', busy: 'staff-busy' };
+          const map = { reception: 'staff-main', walkin: 'staff-walkin', queue: 'staff-queue', call: 'staff-call' };
           a.classList.toggle('active', a.dataset.navId === map[tab]);
         });
       }
 
       document.querySelectorAll('#staff-tabs .tab-btn').forEach(b => {
         b.addEventListener('click', () => {
-          const hashMap = { reception: '', queue: '#hang-cho', busy: '#bao-ban' };
+          const hashMap = { reception: '', walkin: '#khong-hen', queue: '#hang-cho', call: '#can-goi' };
           window.location.hash = hashMap[b.dataset.tab];
           switchTab(b.dataset.tab);
         });
       });
 
       function syncFromHash() {
-        if (window.location.hash === '#hang-cho') switchTab('queue');
-        else if (window.location.hash === '#bao-ban') switchTab('busy');
+        if (window.location.hash === '#khong-hen') switchTab('walkin');
+        else if (window.location.hash === '#hang-cho') switchTab('queue');
+        else if (window.location.hash === '#can-goi') switchTab('call');
         else switchTab('reception');
       }
       window.addEventListener('hashchange', syncFromHash);
@@ -153,6 +228,10 @@
         const opts = '<option value="">Tất cả bác sĩ</option>' + docs.map(d => `<option value="${d.id}">${UI.esc(d.hoTen)}</option>`).join('');
         document.getElementById('st-doc').innerHTML = opts;
         document.getElementById('q-doc').innerHTML = opts;
+        document.getElementById('wk-doc').innerHTML = docs.length
+          ? docs.map(d => `<option value="${d.id}">${UI.esc(d.hoTen)} (${UI.esc(d.chuyenKhoa)})</option>`).join('')
+          : '<option value="">Không có bác sĩ</option>';
+        await loadWalkinSlots();
       }
 
       async function loadAppointments() {
@@ -160,7 +239,7 @@
           appointments = await Api.staff.appointments({
             ngay: document.getElementById('st-date').value,
             trangThai: document.getElementById('st-status').value,
-            bacSiId: document.getElementById('st-doc').value
+            tuKhoa: document.getElementById('st-search').value.trim()
           });
           renderAppointments();
         } catch (err) {
@@ -169,13 +248,14 @@
       }
 
       function renderAppointments() {
+        const docId = document.getElementById('st-doc').value;
         const q = document.getElementById('st-search').value.trim().toLowerCase();
-        const filtered = appointments.filter(a =>
-          !q ||
-          (a.maLich && a.maLich.toLowerCase().includes(q)) ||
-          (a.hoTen && a.hoTen.toLowerCase().includes(q)) ||
-          (a.soDienThoai && a.soDienThoai.includes(q))
-        );
+        const filtered = appointments.filter(a => {
+          if (docId && String(a.bacSiId) !== docId) return false;
+          if (!q) return true;
+          const name = UI.patientName(a).toLowerCase();
+          return (a.maLich && a.maLich.toLowerCase().includes(q)) || name.includes(q) || (a.soDienThoai && a.soDienThoai.includes(q));
+        });
 
         const box = document.getElementById('st-list');
         if (!filtered.length) {
@@ -201,7 +281,7 @@
                     ${a.soThuTu != null ? `<div><span class="badge badge-green">STT ${a.soThuTu}</span></div>` : ''}
                   </td>
                   <td>
-                    <strong>${UI.esc(a.hoTen)}</strong>
+                    <strong>${UI.esc(UI.patientName(a))}</strong>
                     <small style="display:block;color:var(--text-muted);">${UI.esc(a.maLich)} · ${UI.esc(a.bacSi)}</small>
                   </td>
                   <td>${UI.statusBadge(a.trangThai)}</td>
@@ -229,35 +309,32 @@
 
         const canConfirm = a.trangThai === 'CHO_XAC_NHAN';
         const canCheckIn = a.trangThai === 'DA_XAC_NHAN';
-        const canCancelOrAbsent = ['CHO_XAC_NHAN', 'DA_XAC_NHAN', 'DA_CHECK_IN'].includes(a.trangThai);
+        const canCancel = ['CHO_XAC_NHAN', 'DA_XAC_NHAN'].includes(a.trangThai);
 
         box.innerHTML = `
           <div class="actions-row" style="justify-content:space-between;margin-bottom:10px;">
             ${UI.statusBadge(a.trangThai)}
             ${a.soThuTu != null ? `<span class="queue-num">Số thứ tự: ${a.soThuTu}</span>` : ''}
           </div>
-          <h3>${UI.esc(a.hoTen)}</h3>
+          <h3>${UI.esc(UI.patientName(a))}</h3>
           <small style="color:var(--text-muted);">${UI.esc(a.maLich)} · SĐT: ${UI.esc(a.soDienThoai || '—')}</small>
 
           <div style="margin-top:14px;">
             <div class="detail-row"><small>Bác sĩ</small><strong>${UI.esc(a.bacSi)}</strong></div>
-            <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(a.phongKham)}</strong></div>
+            <div class="detail-row"><small>Phòng khám</small><strong>${UI.esc(UI.roomName(a))}</strong></div>
             <div class="detail-row"><small>Ngày &amp; giờ hẹn</small><strong>${UI.formatDateVi(a.ngay)} · ${UI.esc(a.gioBatDau)}–${UI.esc(a.gioKetThuc || '')}</strong></div>
             <div class="detail-row"><small>Lý do khám</small><strong>${UI.esc(a.lyDoKham || '—')}</strong></div>
           </div>
 
           <div class="note-box">
-            <span>Đối chiếu họ tên và mã lịch trước khi xác nhận hoặc check-in cấp số thứ tự.</span>
+            <span>Đối chiếu họ tên và mã lịch khi xác nhận hoặc check-in. Lịch chưa check-in sẽ tự động chuyển Vắng mặt lúc 23:59 (BR10).</span>
           </div>
 
           <div style="margin-top:16px;display:grid;gap:10px;">
             ${canConfirm ? `<button type="button" id="btn-confirm">Xác nhận lịch hẹn (F08)</button>` : ''}
             ${canCheckIn ? `<button type="button" id="btn-checkin">Check-in &amp; Cấp số thứ tự (F09)</button>` : ''}
-            ${canCancelOrAbsent ? `
-              <div class="grid-2">
-                <button type="button" class="btn-amber" id="btn-absent">Đánh dấu vắng mặt</button>
-                <button type="button" class="btn-danger" id="btn-staff-cancel">Hủy lịch (F18)</button>
-              </div>
+            ${canCancel ? `
+              <button type="button" class="btn-danger" id="btn-staff-cancel">Hủy lịch hộ</button>
               <div id="cancel-reason-wrap" style="display:none;margin-top:6px;">
                 <input id="staff-cancel-reason" type="text" placeholder="Nhập lý do hủy lịch…">
                 <button type="button" class="btn-danger btn-block" id="btn-confirm-staff-cancel" style="margin-top:8px;">Xác nhận hủy</button>
@@ -269,7 +346,7 @@
         const cBtn = document.getElementById('btn-confirm');
         if (cBtn) cBtn.addEventListener('click', async () => {
           try {
-            await Api.staff.confirm(a.id);
+            await Api.staff.confirm(a.id, a.phienBan);
             UI.showAlert('staff-alert', 'success', `Đã xác nhận lịch ${a.maLich}.`);
             await refreshAll();
           } catch (err) { UI.showApiError('staff-alert', null, err); }
@@ -280,15 +357,6 @@
           try {
             const res = await Api.staff.checkIn(a.id);
             UI.showAlert('staff-alert', 'success', `Check-in thành công ${a.maLich}! Số thứ tự được cấp: ${res.soThuTu}.`);
-            await refreshAll();
-          } catch (err) { UI.showApiError('staff-alert', null, err); }
-        });
-
-        const abBtn = document.getElementById('btn-absent');
-        if (abBtn) abBtn.addEventListener('click', async () => {
-          try {
-            await Api.staff.markAbsent(a.id);
-            UI.showAlert('staff-alert', 'success', `Đã đánh dấu vắng mặt lịch ${a.maLich}.`);
             await refreshAll();
           } catch (err) { UI.showApiError('staff-alert', null, err); }
         });
@@ -308,6 +376,142 @@
           } catch (err) { UI.showApiError('staff-alert', null, err); }
         });
       }
+
+      // Walk-in (F10)
+      function renderSelectedWalkinPatient() {
+        const el = document.getElementById('wk-selected-patient');
+        el.textContent = walkinPatient
+          ? `${walkinPatient.hoTen} (${walkinPatient.soDienThoai || '—'})`
+          : 'Chưa chọn hồ sơ';
+      }
+
+      async function searchWalkinPatients() {
+        const q = document.getElementById('wk-search').value.trim();
+        const box = document.getElementById('wk-patient-results');
+        if (!q) {
+          box.innerHTML = '<small style="color:var(--text-muted);">Nhập tên hoặc số điện thoại để tìm hồ sơ có sẵn.</small>';
+          return;
+        }
+        try {
+          const list = await Api.staff.searchPatients(q);
+          if (!list.length) {
+            box.innerHTML = '<small style="color:var(--text-muted);">Không tìm thấy hồ sơ phù hợp. Tạo hồ sơ mới bên dưới.</small>';
+            return;
+          }
+          box.innerHTML = list.map(p => `
+            <div class="detail-row">
+              <div>
+                <strong>${UI.esc(p.hoTen)}</strong>
+                <small style="display:block;">${UI.esc(p.soDienThoai || '—')} ${p.email ? '· ' + UI.esc(p.email) : ''}</small>
+              </div>
+              <button type="button" class="btn-light btn-sm select-wk-btn" data-pid="${p.id}">Chọn</button>
+            </div>
+          `).join('');
+          box.querySelectorAll('.select-wk-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              walkinPatient = list.find(x => x.id === Number(btn.dataset.pid));
+              renderSelectedWalkinPatient();
+            });
+          });
+        } catch (err) {
+          UI.showApiError('staff-alert', null, err);
+        }
+      }
+
+      async function loadWalkinSlots() {
+        const docId = document.getElementById('wk-doc').value;
+        const box = document.getElementById('wk-slots');
+        walkinSlotId = null;
+        if (!docId) {
+          box.innerHTML = '<small style="color:var(--text-muted);">Chưa chọn bác sĩ.</small>';
+          return;
+        }
+        try {
+          const slots = await Api.public.slots(Number(docId), today);
+          const free = slots.filter(s => s.trangThai === 'TRONG');
+          if (!free.length) {
+            box.innerHTML = '<small style="color:var(--text-muted);">Hôm nay bác sĩ không còn khung giờ trống.</small>';
+            return;
+          }
+          box.innerHTML = free.map(sl => `
+            <button type="button" class="slot-btn" data-slot-id="${sl.id}">
+              <span>${UI.esc(sl.gioBatDau)}</span>
+              <small>${UI.esc(sl.phong || 'Còn trống')}</small>
+            </button>
+          `).join('');
+          box.querySelectorAll('.slot-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              walkinSlotId = Number(btn.dataset.slotId);
+              box.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
+              btn.classList.add('selected');
+            });
+          });
+        } catch (err) {
+          UI.showApiError('staff-alert', null, err);
+        }
+      }
+
+      document.getElementById('btn-wk-search').addEventListener('click', searchWalkinPatients);
+      document.getElementById('wk-doc').addEventListener('change', loadWalkinSlots);
+
+      const wkForm = document.getElementById('wk-new-patient-form');
+      wkForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.clearFieldErrors(wkForm);
+        UI.showAlert('staff-alert', '', '');
+        try {
+          const created = await Api.staff.createPatient({
+            hoTen: wkForm.hoTen.value.trim(),
+            soDienThoai: wkForm.soDienThoai.value.trim(),
+            ngaySinh: wkForm.ngaySinh.value,
+            gioiTinh: wkForm.gioiTinh.value
+          });
+          walkinPatient = created;
+          renderSelectedWalkinPatient();
+          wkForm.reset();
+          UI.showAlert('staff-alert', 'success', `Đã tạo hồ sơ ${created.hoTen}. Hãy chọn khung giờ trống bên phải.`);
+        } catch (err) {
+          UI.showApiError('staff-alert', wkForm, err);
+        }
+      });
+
+      document.getElementById('btn-create-walkin').addEventListener('click', async () => {
+        UI.showAlert('staff-alert', '', '');
+        const createdBox = document.getElementById('wk-created-box');
+        createdBox.style.display = 'none';
+        if (!walkinPatient || !walkinSlotId) {
+          UI.showAlert('staff-alert', 'error', 'Vui lòng chọn hồ sơ bệnh nhân và một khung giờ trống hôm nay.');
+          return;
+        }
+        try {
+          const appt = await Api.staff.createWalkIn({
+            benhNhanId: walkinPatient.id,
+            khungGioId: walkinSlotId,
+            lyDoKham: document.getElementById('wk-reason').value.trim()
+          });
+          UI.showAlert('staff-alert', 'success', `Đã tạo lịch khách không hẹn ${appt.maLich} (${appt.trangThai}).`);
+          createdBox.style.display = 'block';
+          createdBox.innerHTML = `
+            <strong>Đã xếp lịch ${UI.esc(appt.maLich)}</strong> · ${UI.esc(UI.patientName(appt))} (${UI.esc(appt.gioBatDau)})
+            <div style="margin-top:8px;">
+              <button type="button" class="btn-sm" id="btn-wk-checkin">Check-in &amp; Cấp STT ngay</button>
+            </div>
+          `;
+          document.getElementById('btn-wk-checkin').addEventListener('click', async () => {
+            try {
+              const ci = await Api.staff.checkIn(appt.id);
+              UI.showAlert('staff-alert', 'success', `Đã check-in ${appt.maLich}! STT: ${ci.soThuTu}.`);
+              createdBox.style.display = 'none';
+              await refreshAll();
+            } catch (err) { UI.showApiError('staff-alert', null, err); }
+          });
+          document.getElementById('wk-reason').value = '';
+          await loadWalkinSlots();
+          await refreshAll();
+        } catch (err) {
+          UI.showApiError('staff-alert', null, err);
+        }
+      });
 
       async function loadQueue() {
         const box = document.getElementById('queue-table');
@@ -330,8 +534,8 @@
                   <tr>
                     <td><span class="queue-num">${x.soThuTu}</span></td>
                     <td><strong>${UI.esc(x.maLich)}</strong></td>
-                    <td>${UI.esc(x.hoTen)}</td>
-                    <td>${UI.esc(x.bacSi || '')} ${x.phongKham ? '· ' + UI.esc(x.phongKham) : ''}</td>
+                    <td>${UI.esc(UI.patientName(x))}</td>
+                    <td>${UI.esc(x.bacSi || '')} · ${UI.esc(UI.roomName(x))}</td>
                     <td>${UI.esc(x.gioBatDau || '')}</td>
                     <td>${UI.statusBadge(x.trangThai)}</td>
                   </tr>
@@ -344,50 +548,61 @@
         }
       }
 
-      async function loadBusyRequests() {
-        const box = document.getElementById('busy-list');
+      async function loadCallList() {
+        const box = document.getElementById('call-list');
         try {
-          const list = await Api.staff.busyRequests(document.getElementById('b-status').value);
-          const pendingCount = (await Api.staff.busyRequests('CHO_XU_LY')).length;
-          const pill = document.getElementById('busy-count-pill');
-          pill.style.display = pendingCount > 0 ? 'inline-block' : 'none';
-          pill.textContent = String(pendingCount);
+          const list = await Api.staff.callList(document.getElementById('c-status').value);
+          const pending = await Api.staff.callList('');
+          const pill = document.getElementById('call-count-pill');
+          pill.style.display = pending.length > 0 ? 'inline-block' : 'none';
+          pill.textContent = String(pending.length);
 
           if (!list.length) {
-            box.innerHTML = '<div class="empty-state">Không có yêu cầu báo bận nào.</div>';
+            box.innerHTML = '<div class="empty-state">Không có lịch nào cần gọi điện.</div>';
             return;
           }
           box.innerHTML = `
             <table class="list-table">
               <thead>
-                <tr><th>Bác sĩ</th><th>Ca làm</th><th>Lý do</th><th>Lịch bị ảnh hưởng</th><th>Trạng thái</th><th style="text-align:right;">Xử lý</th></tr>
+                <tr><th>Bệnh nhân / SĐT</th><th>Lịch khám</th><th>Báo trước</th><th>Trạng thái</th><th>Ghi chú &amp; Cập nhật</th></tr>
               </thead>
               <tbody>
-                ${list.map(b => `
+                ${list.map(c => `
                   <tr>
-                    <td><strong>${UI.esc(b.bacSi)}</strong></td>
-                    <td>${UI.formatDateVi(b.ngay)} · ${UI.esc(b.gioBatDau)}–${UI.esc(b.gioKetThuc || '')}</td>
-                    <td>${UI.esc(b.lyDo)}</td>
-                    <td><strong>${b.soLichBiAnhHuong ?? 0}</strong> lịch</td>
-                    <td>${UI.statusBadge(b.trangThai)}</td>
-                    <td style="text-align:right;">
-                      ${b.trangThai === 'CHO_XU_LY' ? `
-                        <div class="actions-row" style="justify-content:flex-end;">
-                          <button type="button" class="btn-sm busy-act" data-id="${b.id}" data-ok="true">Duyệt</button>
-                          <button type="button" class="btn-danger btn-sm busy-act" data-id="${b.id}" data-ok="false">Từ chối</button>
-                        </div>
-                      ` : '—'}
+                    <td>
+                      <strong>${UI.esc(UI.patientName(c.lichHen))}</strong>
+                      <small style="display:block;color:var(--text-muted);">${UI.esc(c.lichHen ? c.lichHen.soDienThoai : '')}</small>
+                    </td>
+                    <td>
+                      <strong>${UI.esc(c.lichHen ? c.lichHen.maLich : '')}</strong>
+                      <small style="display:block;color:var(--text-muted);">${UI.esc(c.lichHen ? c.lichHen.bacSi : '')} · ${UI.formatDateVi(c.lichHen ? c.lichHen.ngay : '')} ${UI.esc(c.lichHen ? c.lichHen.gioBatDau : '')}</small>
+                    </td>
+                    <td>${c.phutBaoTruoc} phút</td>
+                    <td>${UI.statusBadge(c.trangThai)}</td>
+                    <td>
+                      <div class="actions-row">
+                        <input type="text" class="call-note-input" data-cid="${c.id}" value="${UI.esc(c.ghiChu || '')}" placeholder="Ghi chú cuộc gọi…" style="max-width:180px;padding:6px 8px;font-size:13px;">
+                        <button type="button" class="btn-amber btn-sm call-act-btn" data-cid="${c.id}" data-res="CHUA_LIEN_LAC_DUOC" data-cancel="false">Chưa nghe</button>
+                        <button type="button" class="btn-light btn-sm call-act-btn" data-cid="${c.id}" data-res="DA_LIEN_HE" data-cancel="false">Đã gọi</button>
+                        <button type="button" class="btn-danger btn-sm call-act-btn" data-cid="${c.id}" data-res="DA_LIEN_HE" data-cancel="true">Gọi &amp; Hủy</button>
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
               </tbody>
             </table>
           `;
-          box.querySelectorAll('.busy-act').forEach(btn => {
+          box.querySelectorAll('.call-act-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
+              const cid = Number(btn.dataset.cid);
+              const noteEl = box.querySelector(`.call-note-input[data-cid="${cid}"]`);
               try {
-                const res = await Api.staff.processBusyRequest(Number(btn.dataset.id), btn.dataset.ok === 'true');
-                UI.showAlert('staff-alert', 'success', `Đã xử lý báo bận (${res.trangThai}). Số lịch đã hủy: ${res.soLichDaHuy ?? 0}.`);
+                await Api.staff.saveCallResult(cid, {
+                  ketQua: btn.dataset.res,
+                  ghiChu: noteEl ? noteEl.value.trim() : '',
+                  huyLich: btn.dataset.cancel === 'true'
+                });
+                UI.showAlert('staff-alert', 'success', 'Đã cập nhật kết quả gọi điện.');
                 await refreshAll();
               } catch (err) {
                 UI.showApiError('staff-alert', null, err);
@@ -400,13 +615,14 @@
       }
 
       async function refreshAll() {
-        await Promise.all([loadAppointments(), loadQueue(), loadBusyRequests()]);
+        await Promise.all([loadAppointments(), loadQueue(), loadCallList()]);
       }
 
-      ['st-date', 'st-status', 'st-doc'].forEach(id => document.getElementById(id).addEventListener('change', loadAppointments));
+      ['st-date', 'st-status'].forEach(id => document.getElementById(id).addEventListener('change', loadAppointments));
+      document.getElementById('st-doc').addEventListener('change', renderAppointments);
       document.getElementById('st-search').addEventListener('input', renderAppointments);
       ['q-date', 'q-doc'].forEach(id => document.getElementById(id).addEventListener('change', loadQueue));
-      document.getElementById('b-status').addEventListener('change', loadBusyRequests);
+      document.getElementById('c-status').addEventListener('change', loadCallList);
       document.getElementById('btn-refresh-all').addEventListener('click', refreshAll);
 
       await loadDoctors();

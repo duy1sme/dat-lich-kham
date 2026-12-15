@@ -127,12 +127,11 @@
               <div>
                 <strong>${UI.esc(UI.formatDoctorName(d.hocVi, d.hoTen))}</strong>
                 <small style="display:block;color:var(--text-muted);margin-top:2px;">
-                  ${UI.esc(d.chuyenKhoa)} · Phòng ${UI.esc(d.phongKham)}
+                  ${UI.esc(d.chuyenKhoa)}${d.ma ? ' · ' + UI.esc(d.ma) : ''}
                 </small>
               </div>
               <div style="text-align:right;">
-                <div class="star-line">${d.soDanhGia ? `★ ${d.diemDanhGia}` : 'Chưa có đánh giá'}</div>
-                <small style="color:var(--text-muted);">${d.soDanhGia} lượt</small>
+                <small style="color:var(--text-muted);">${UI.esc(d.gioiThieu || 'Xem lịch trống')}</small>
               </div>
             </div>
           `).join('');
@@ -163,7 +162,7 @@
         document.getElementById('doctor-detail-box').style.display = 'block';
         document.getElementById('dd-avatar').textContent = selectedDoctor.hoTen.split(/\s+/).pop().charAt(0).toUpperCase();
         document.getElementById('dd-name').textContent = UI.formatDoctorName(selectedDoctor.hocVi, selectedDoctor.hoTen);
-        document.getElementById('dd-meta').textContent = `${selectedDoctor.chuyenKhoa} · Phòng ${selectedDoctor.phongKham}`;
+        document.getElementById('dd-meta').textContent = `${selectedDoctor.chuyenKhoa}${selectedDoctor.ma ? ' · ' + selectedDoctor.ma : ''}`;
 
         await Promise.all([loadSlots(), loadReviews()]);
       }
@@ -183,12 +182,12 @@
           }
           container.innerHTML = slots.map(sl => {
             const disabled = sl.trangThai !== 'TRONG';
-            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : sl.trangThai === 'KHOA' ? 'locked' : (selectedSlotId === sl.id ? 'selected' : '');
-            const statusText = sl.trangThai === 'TRONG' ? 'Còn trống' : sl.trangThai === 'DA_DAT' ? 'Đã đặt' : 'Khóa';
+            const cls = sl.trangThai === 'DA_DAT' ? 'booked' : (selectedSlotId === sl.id ? 'selected' : '');
+            const statusText = sl.trangThai === 'TRONG' ? (sl.phong || 'Còn trống') : 'Đã đặt';
             return `
               <button type="button" class="slot-btn ${cls}" data-slot-id="${sl.id}" ${disabled ? 'disabled' : ''}>
                 <span>${UI.esc(sl.gioBatDau)}</span>
-                <small>${statusText}</small>
+                <small>${UI.esc(statusText)}</small>
               </button>
             `;
           }).join('');
@@ -226,7 +225,8 @@
             </div>
           `).join('');
         } catch (_) {
-          revBox.innerHTML = '';
+          sumEl.textContent = 'Chờ TV5 (F19)';
+          revBox.innerHTML = '<small style="color:var(--text-muted);">Mục đánh giá (F19) đang chờ TV5 tích hợp ở Backend.</small>';
         }
       }
 
