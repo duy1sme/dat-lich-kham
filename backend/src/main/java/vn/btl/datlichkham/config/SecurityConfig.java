@@ -32,24 +32,25 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Ai cung goi duoc
                 .requestMatchers("/api/health").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/dang-ky", "/api/auth/dang-nhap").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/dang-ky", "/api/auth/dang-nhap",
+                                 "/api/auth/quen-mat-khau", "/api/auth/dat-lai-mat-khau").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/toi").permitAll() // tu tra 401 neu chua dang nhap
 
-                // Bac si (dat truoc cac duong dan cong khai /api/bac-si/...)
-                .requestMatchers("/api/bac-si/lich-kham", "/api/bac-si/lich-hen/**",
-                                 "/api/bac-si/bao-ban/**", "/api/bac-si/ca-lam/**").hasRole("BAC_SI")
+                // Bac si (dat TRUOC cac duong dan cong khai /api/bac-si/{id})
+                .requestMatchers("/api/bac-si/ca-lam/**", "/api/bac-si/lich-kham/**",
+                                 "/api/bac-si/lich-hen/**", "/api/bac-si/bao-ban/**").hasRole("BAC_SI")
 
                 // Tra cuu cong khai (F03, F19)
                 .requestMatchers(HttpMethod.GET, "/api/chuyen-khoa", "/api/bac-si",
                                  "/api/bac-si/*", "/api/bac-si/*/khung-gio", "/api/bac-si/*/danh-gia").permitAll()
 
                 // Theo vai tro
-                .requestMatchers("/api/benh-nhan/**").hasRole("BENH_NHAN")
+                .requestMatchers("/api/benh-nhan/**", "/api/lich-hen/**").hasRole("BENH_NHAN")
                 .requestMatchers("/api/danh-gia/**").hasRole("BENH_NHAN")
                 .requestMatchers("/api/le-tan/**").hasRole("LE_TAN")
                 .requestMatchers("/api/quan-tri/**").hasRole("QUAN_TRI")
 
-                // Cac API con lai: chi can dang nhap (kiem tra chu lich trong service)
+                // Cac API con lai: chi can dang nhap
                 .requestMatchers("/api/**").authenticated()
 
                 // Trang HTML/CSS/JS cua frontend

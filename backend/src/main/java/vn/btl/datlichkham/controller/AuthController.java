@@ -20,9 +20,13 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.btl.datlichkham.common.LoiResponse;
 import vn.btl.datlichkham.dto.DangKyRequest;
 import vn.btl.datlichkham.dto.DangNhapRequest;
+import vn.btl.datlichkham.dto.DatLaiMatKhauRequest;
 import vn.btl.datlichkham.dto.NguoiDungResponse;
+import vn.btl.datlichkham.dto.QuenMatKhauRequest;
+import vn.btl.datlichkham.dto.ThongBaoResponse;
 import vn.btl.datlichkham.security.NguoiDung;
 import vn.btl.datlichkham.service.AuthService;
+import vn.btl.datlichkham.service.QuenMatKhauService;
 
 /**
  * F01: dang ky, dang nhap, xem ai dang dang nhap.
@@ -35,13 +39,16 @@ public class AuthController {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final QuenMatKhauService quenMatKhauService;
 
     public AuthController(AuthService authService,
                           AuthenticationManager authenticationManager,
-                          SecurityContextRepository securityContextRepository) {
+                          SecurityContextRepository securityContextRepository,
+                          QuenMatKhauService quenMatKhauService) {
         this.authService = authService;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.quenMatKhauService = quenMatKhauService;
     }
 
     @PostMapping("/dang-ky")
@@ -82,5 +89,18 @@ public class AuthController {
                     "CHUA_DANG_NHAP", "Bạn chưa đăng nhập hoặc phiên đã hết hạn."));
         }
         return ResponseEntity.ok(authService.layThongTin(nd.getId()));
+    }
+
+    /** UC01c buoc 1: gui ma 6 chu so qua email hoac SMS. Luon tra cung 1 thong bao. */
+    @PostMapping("/quen-mat-khau")
+    public ThongBaoResponse quenMatKhau(@Valid @RequestBody QuenMatKhauRequest req) {
+        return quenMatKhauService.guiMa(req);
+    }
+
+    /** UC01c buoc 2: nhap ma + mat khau moi. Sai -> 400 MA_XAC_MINH_SAI (F01-5). */
+    @PostMapping("/dat-lai-mat-khau")
+    public ResponseEntity<Void> datLaiMatKhau(@Valid @RequestBody DatLaiMatKhauRequest req) {
+        quenMatKhauService.datLai(req);
+        return ResponseEntity.noContent().build();
     }
 }
