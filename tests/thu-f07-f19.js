@@ -9,7 +9,7 @@
  * Phan F19 can kham xong trong ngay: chay truoc 16:00 (con khung trong hom nay cua BS001).
  */
 (async () => {
-  const EMAIL_THAT = 'phamtuanhuy00@gmail.com';   // <-- SUA DONG NAY
+  const EMAIL_THAT = 'ten.cua.ban@gmail.com';   // <-- SUA DONG NAY
 
   if (EMAIL_THAT.startsWith('ten.cua.ban')) { console.error('Hãy sửa EMAIL_THAT thành Gmail của bạn rồi chạy lại.'); return; }
   const ketQua = [], thuPhaiNhan = [];
