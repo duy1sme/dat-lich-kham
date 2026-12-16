@@ -233,6 +233,11 @@ Trả về `{trangThai, soLichHuy, soLichCanGoi}`. Khi `dongY: false`: ca và l�
 ## Email (F07)
 Backend gửi email sau khi transaction đã commit. Cần cấu hình `MAIL_USERNAME` và `MAIL_PASSWORD` (Gmail App Password) trong `application-local.properties` hoặc biến môi trường. Các loại thư gồm xác nhận lịch sau F08, thông báo hủy lịch sau F05/F18 và nhắc lịch lúc 09:00 ngày trước ngày khám. Bảng `email_da_gui` lưu dấu gửi thành công với khóa duy nhất theo lịch/loại/phiên bản để tránh gửi trùng. Nếu SMTP chưa cấu hình hoặc bệnh nhân chưa có email, hệ thống bỏ qua gửi thư; các luồng đặt lịch vẫn hoạt động.
 
+- Thư gửi ở luồng riêng (`@Async`): API xác nhận/hủy trả về ngay, không chờ SMTP. SMTP không trả lời quá 5 giây thì bỏ (timeout trong `application.properties`).
+- Nội dung thư: mã lịch, giờ và ngày khám, bác sĩ, chuyên khoa, phòng (F07-1).
+- Gửi lỗi vẫn ghi `email_da_gui` với `thanh_cong = 0` và `loi` (F07-4). Thư nhắc bị lỗi sẽ được gửi lại ở lần chạy sau của tác vụ; thư xác nhận/hủy bị lỗi chỉ được ghi lại, chưa tự gửi lại. Thư đã gửi thành công thì không gửi lại (F07-3).
+- Thư nhắc: chỉ lịch `DA_XAC_NHAN` của ngày mai. Giờ chạy mặc định 09:00, đổi được bằng `app.email.nhac-cron` (khi kiểm thử đặt `0 * * * * *` để chạy mỗi phút).
+
 ## F19: Đánh giá sau khám
 - `POST /api/danh-gia` (vai trò `BENH_NHAN`): `{lichHenId, soSao, nhanXet?}`. Chỉ chủ sở hữu lượt khám ở trạng thái `HOAN_THANH` được gửi; `soSao` từ 1 đến 5, nhận xét tối đa 500 ký tự. Trả `201`; gửi lần hai trả `409 DA_DANH_GIA`.
 - `GET /api/bac-si/{id}/danh-gia` (công khai): danh sách đánh giá của bác sĩ.

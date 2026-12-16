@@ -10,3 +10,6 @@ spring.datasource.password=DOI_THANH_MAT_KHAU_MYSQL_CUA_BAN
 # spring.mail.password=your-gmail-app-password
 # spring.mail.properties.mail.smtp.auth=true
 # spring.mail.properties.mail.smtp.starttls.enable=true
+
+# Kiem thu thu nhac lich F07 ngay, khong doi 09:00: bo dau # dong duoi (chay moi phut). Nho tat lai sau khi thu.
+# app.email.nhac-cron=0 * * * * *

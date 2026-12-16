@@ -1,5 +1,6 @@
 -- Du lieu toi thieu de TV2 tu chay thu API va de nhom mo frontend thay du 4 vai tro (khong thay seed.sql cua TV4).
 -- Mat khau cua ca 4 tai khoan deu la 123456 (chuoi BCrypt ben duoi).
+SET NAMES utf8mb4; -- de tieng Viet khong bi loi font khi chay bang dong lenh mysql
 USE dat_lich_kham;
 
 INSERT IGNORE INTO tai_khoan (email, mat_khau_hash, ho_ten, so_dien_thoai, vai_tro) VALUES

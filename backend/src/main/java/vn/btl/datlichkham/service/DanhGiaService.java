@@ -1,5 +1,7 @@
 package vn.btl.datlichkham.service;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -15,8 +17,8 @@ import vn.btl.datlichkham.repository.LichHenRepository;
 
 @Service
 public class DanhGiaService {
- private final DanhGiaRepository danhGiaRepo; private final LichHenRepository lichRepo;
- public DanhGiaService(DanhGiaRepository d,LichHenRepository l){this.danhGiaRepo=d;this.lichRepo=l;}
+ private final DanhGiaRepository danhGiaRepo; private final LichHenRepository lichRepo; private final Clock clock;
+ public DanhGiaService(DanhGiaRepository d,LichHenRepository l,Clock clock){this.danhGiaRepo=d;this.lichRepo=l;this.clock=clock;}
  @Transactional
  public DanhGiaResponse tao(Long taiKhoanId,DanhGiaRequest req){
   LichHen l=lichRepo.findById(req.lichHenId()).orElseThrow(()->Loi.khongTimThay("Không tìm thấy lượt khám."));
@@ -24,7 +26,7 @@ public class DanhGiaService {
   if(l.getTrangThai()!=TrangThaiLich.HOAN_THANH) throw Loi.saiTrangThai("Chỉ được đánh giá lượt khám đã hoàn thành.");
   if(danhGiaRepo.findByLichHenId(l.getId()).isPresent()) throw Loi.xungDot("DA_DANH_GIA","Lượt khám này đã được đánh giá.");
   String comment=req.nhanXet()==null?null:req.nhanXet().trim();
-  try { DanhGia d=danhGiaRepo.saveAndFlush(new DanhGia(l.getId(),req.soSao(),comment==null||comment.isEmpty()?null:comment)); return response(d,l); }
+  try { DanhGia d=danhGiaRepo.saveAndFlush(new DanhGia(l.getId(),req.soSao(),comment==null||comment.isEmpty()?null:comment,LocalDateTime.now(clock))); return response(d,l); }
   catch(DataIntegrityViolationException ex){throw Loi.xungDot("DA_DANH_GIA","Lượt khám này đã được đánh giá.");}
  }
  @Transactional(readOnly=true)
