@@ -2,7 +2,7 @@
 
 Mở tệp .drawio trong diagrams.net để sửa từng tác nhân, nút và đường nối. Bản SVG và PNG được xuất từ Draw.io. Bản PlantUML trình bày cùng nghiệp vụ theo bố cục riêng.
 
-[Báo cáo Word](../bao-cao/Bao-cao-BA-Le-Hai-Nam-A50403.docx)
+[Báo cáo Word](../bao-cao/final/Nhom3_BaoCaoCNPM_Final.docx)
 
 Chương 5 tr. 20–23, 39. Tổng quan chọn mười mục tiêu tiêu biểu. Bốn hình nhóm bao phủ cả 22 UC. Đăng nhập là tiền điều kiện của nghiệp vụ cần quyền. Không có hành vi chung cần tách bằng include hay điểm mở rộng cần extend. BN tham gia UC07 và UC18 với tư cách người nhận. SMTP hỗ trợ bên ngoài, tác vụ theo giờ ở trong hệ thống. Kênh khôi phục UC01c còn chờ chốt. Tên mã UC01b chỉ đăng nhập, còn uc-01 là tên tệp hình nhóm.
 

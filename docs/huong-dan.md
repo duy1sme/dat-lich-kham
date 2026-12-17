@@ -14,7 +14,7 @@ Tạo chuyên khoa, phòng, bác sĩ và tài khoản. Chọn thứ, khoảng ng
 
 Đăng ký hoặc đăng nhập, cập nhật hồ sơ. Chọn khoa, bác sĩ, ngày và giờ trống. Nhập lý do và đặt lịch. Theo dõi trạng thái Chờ xác nhận và email sau khi lễ tân xác nhận. Nếu cần đổi hoặc hủy, thao tác trước giờ hẹn ít nhất 2 giờ.
 
-[Mở mẫu](wireframe/benh-nhan/index.html)
+[Mở mẫu](wireframe/thiet-ke/benh-nhan.html)
 
 ![Phác thảo Bệnh nhân](wireframe/benh-nhan.png)
 
@@ -22,7 +22,7 @@ Tạo chuyên khoa, phòng, bác sĩ và tài khoản. Chọn thứ, khoảng ng
 
 Tìm mã lịch và xác nhận. Khi bệnh nhân đến, đối chiếu lịch rồi check-in và cấp số. Khách không hẹn chỉ được xếp vào giờ trống. Mở danh sách liên hệ gấp khi bác sĩ báo bận dưới 24 giờ, gọi và ghi nhận kết quả.
 
-[Mở mẫu](wireframe/le-tan/index.html)
+[Mở mẫu](wireframe/thiet-ke/le-tan.html)
 
 ![Phác thảo Lễ tân](wireframe/le-tan.png)
 
@@ -30,7 +30,7 @@ Tìm mã lịch và xác nhận. Khi bệnh nhân đến, đối chiếu lịch 
 
 Chọn ngày và ca, đối chiếu số thứ tự. Mở đúng lượt đã check-in, thực hiện khám rồi nhập chẩn đoán, kết quả và lời dặn. Lưu hoàn thành rồi hẹn tái khám nếu cần. Khi bận, chọn ca và gửi yêu cầu duyệt.
 
-[Mở mẫu](wireframe/bac-si/index.html)
+[Mở mẫu](wireframe/thiet-ke/bac-si.html)
 
 ![Phác thảo Bác sĩ](wireframe/bac-si.png)
 

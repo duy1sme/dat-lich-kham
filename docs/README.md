@@ -2,7 +2,7 @@
 
 **Lê Hải Nam · A50403 · Nhóm 3 · Business Analyst**
 
-[Báo cáo PDF](bao-cao/Bao-cao-BA-Le-Hai-Nam-A50403.pdf) · [Bản Word](bao-cao/Bao-cao-BA-Le-Hai-Nam-A50403.docx) · [Ma trận truy vết](RTM.md)
+[Báo cáo PDF](bao-cao/final/Nhom3_BaoCaoCNPM_Final.pdf) · [Bản Word](bao-cao/final/Nhom3_BaoCaoCNPM_Final.docx) · [Ma trận truy vết](RTM.md)
 
 ## Tài liệu bàn giao
 

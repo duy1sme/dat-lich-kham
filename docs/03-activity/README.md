@@ -2,7 +2,7 @@
 
 Mở tệp .drawio trong diagrams.net để sửa từng tác nhân, nút và đường nối. Bản SVG và PNG được xuất từ Draw.io. Bản PlantUML trình bày cùng nghiệp vụ theo bố cục riêng.
 
-[Báo cáo Word](../bao-cao/Bao-cao-BA-Le-Hai-Nam-A50403.docx)
+[Báo cáo Word](../bao-cao/final/Nhom3_BaoCaoCNPM_Final.docx)
 
 Nguồn ký pháp bổ sung [OMG UML 2.5.1, chương 15](https://www.omg.org/spec/UML/2.5.1). Mỗi làn chỉ bên chịu trách nhiệm. Hình thoi tách nhánh theo điều kiện hoặc gộp các luồng loại trừ. Không cần fork/join vì các luồng này không đòi hỏi xử lý song song. AD01, AD02–03, AD04–05, AD06 và AD07 lần lượt bao phủ năm nhóm phân công. AD08–09 bổ sung tài khoản. Mã AD theo tên tệp, số hình theo thứ tự đọc báo cáo.
 
