@@ -1,5 +1,5 @@
 /**
- * Lớp gọi API dùng chung cho toàn bộ Frontend (theo docs/api.md).
+ * Lớp gọi API dùng chung cho toàn bộ Frontend.
  * Hỗ trợ 2 chế độ qua localStorage('dlk_api_mode'):
  *  - 'real' (mặc định): chỉ gọi API thật, hiển thị lỗi thật rõ ràng.
 

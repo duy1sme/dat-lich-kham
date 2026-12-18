@@ -1,5 +1,5 @@
 /**
- * Mock API đồng bộ theo docs/api.md (bản 2, F01–F19).
+ * Mock API đồng bộ với backend (F01–F19).
  * Lưu trạng thái vào localStorage để dùng độc lập khi chạy chế độ Mock hoặc chưa có Backend/MySQL.
  */
 (function (global) {

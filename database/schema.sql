@@ -5,7 +5,7 @@
 -- Chạy lại nhiều lần không lỗi (IF NOT EXISTS).
 -- Đổi cấu trúc so với bản cũ thì phải xoá database rồi chạy lại:
 --   DROP DATABASE dat_lich_kham;
--- Mã F, BR trong chú thích lấy theo docs/SRS.md.
+-- Mã F, BR trong chú thích lấy theo báo cáo.
 -- =============================================================
 
 CREATE DATABASE IF NOT EXISTS dat_lich_kham

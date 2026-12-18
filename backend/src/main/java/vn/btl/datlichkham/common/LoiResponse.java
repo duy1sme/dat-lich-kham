@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;
 
 /**
- * Dang loi chung cua moi API (xem docs/api.md):
+ * Dang loi chung cua moi API:
  * { "maLoi": "...", "thongBao": "...", "truongLoi": { "email": "..." } }
  * truongLoi chi co khi loi 400 do du lieu nhap sai.
  */
