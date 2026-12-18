@@ -2,7 +2,7 @@ package vn.btl.datlichkham.common;
 
 import org.springframework.http.HttpStatus;
 
-/** Tao nhanh cac loi nghiep vu hay dung (ma loi xem docs/api.md). */
+/** Tao nhanh cac loi nghiep vu hay dung. */
 public final class Loi {
 
     private Loi() { }

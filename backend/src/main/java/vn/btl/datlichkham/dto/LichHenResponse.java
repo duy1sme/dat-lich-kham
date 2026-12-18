@@ -3,7 +3,7 @@ package vn.btl.datlichkham.dto;
 import vn.btl.datlichkham.entity.LoaiLich;
 import vn.btl.datlichkham.entity.TrangThaiLich;
 
-/** Lich hen tra ve cho moi vai tro (xem docs/api.md, muc LichHen). */
+/** Lich hen tra ve cho moi vai tro (muc LichHen). */
 public record LichHenResponse(
         Long id, String maLich, TrangThaiLich trangThai, LoaiLich loai,
         String ngay, String gioBatDau, String gioKetThuc,

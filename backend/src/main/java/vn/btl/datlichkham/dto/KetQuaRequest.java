@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * F12: bac si ghi ket qua: chanDoan (bat buoc), ketQua, loiDan.
- * Van nhan 3 truong cua api.md ban 1 (trieuChung, chiDinh, ghiChu) de frontend cu khong mat du lieu:
+ * Van nhan 3 truong cu (trieuChung, chiDinh, ghiChu) de frontend cu khong mat du lieu:
  * trieuChung ghep vao ketQua, chiDinh + ghiChu ghep vao loiDan.
  */
 public record KetQuaRequest(
