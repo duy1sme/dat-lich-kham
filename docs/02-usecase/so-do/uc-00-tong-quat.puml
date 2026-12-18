@@ -1,37 +1,64 @@
 @startuml
 left to right direction
 skinparam shadowing false
+
 actor "Bệnh nhân" as BN
 actor "Lễ tân" as LT
-actor "SMTP" as MAIL
 actor "Bác sĩ" as BS
 actor "Quản trị viên" as QT
 rectangle "Hệ thống quản lý đặt lịch khám bệnh" {
-usecase "UC06  Xem lịch và kết quả" as UC06
-usecase "UC04  Đặt lịch khám" as UC04
-usecase "UC08  Xác nhận lịch" as UC08
-usecase "UC07  Gửi email lịch khám" as UC07
-usecase "UC01b  Đăng nhập" as UC01b
-usecase "UC09  Check-in và cấp số" as UC09
-usecase "UC11  Xem lịch theo ca" as UC11
-usecase "UC12  Khám và ghi kết quả" as UC12
-usecase "UC17  Báo bận và xét duyệt" as UC17
-usecase "UC15  Tạo ca theo tuần" as UC15
+  usecase "Đăng ký tài khoản" as UC_DK
+  usecase "Quản lý hồ sơ cá nhân" as UC_HS
+  usecase "Xem lịch hẹn và kết quả" as UC_KQ
+  usecase "Đánh giá sau khám" as UC_DG
+  usecase "Xác nhận lịch hẹn" as UC_XN
+  usecase "Check-in và cấp số" as UC_CI
+  usecase "Tiếp nhận khách vãng lai" as UC_VL
+  usecase "Xử lý lịch bị ảnh hưởng" as UC_XL
+  usecase "Tra cứu bác sĩ và giờ khám" as UC_TC
+  usecase "Đặt lịch khám" as UC_DL
+  usecase "Đổi / Hủy lịch khám" as UC_DH
+  usecase "Đăng nhập" as UC_DN
+  usecase "Khôi phục mật khẩu" as UC_KP
+  usecase "Đăng xuất" as UC_DX
+  usecase "Xem lịch khám theo ca" as UC_LC
+  usecase "Khám và ghi kết quả" as UC_KK
+  usecase "Hẹn lịch tái khám" as UC_TK
+  usecase "Báo bận ca làm" as UC_BB
+  usecase "Xét duyệt báo bận" as UC_DB
+  usecase "Tạo ca theo tuần" as UC_TCW
+  usecase "Phân công ca làm" as UC_PC
+  usecase "Quản lý danh mục và tài khoản" as UC_DM
 }
-BN -- UC06
-BN -- UC04
-LT -- UC04
-LT -- UC08
-BN -- UC07
-MAIL -- UC07
-BN -- UC01b
-LT -- UC01b
-BS -- UC01b
-QT -- UC01b
-LT -- UC09
-BS -- UC11
-BS -- UC12
-BS -- UC17
-QT -- UC17
-QT -- UC15
+BN -- UC_DK
+BN -- UC_HS
+BN -- UC_KQ
+BN -- UC_DG
+LT -- UC_XN
+LT -- UC_CI
+LT -- UC_VL
+LT -- UC_XL
+BN -- UC_TC
+LT -- UC_TC
+BN -- UC_DL
+LT -- UC_DL
+BN -- UC_DH
+LT -- UC_DH
+BN -- UC_DN
+BS -- UC_DN
+LT -- UC_DN
+QT -- UC_DN
+BN -- UC_DX
+BS -- UC_DX
+LT -- UC_DX
+QT -- UC_DX
+BS -- UC_LC
+BS -- UC_KK
+BS -- UC_TK
+BS -- UC_BB
+QT -- UC_DB
+QT -- UC_TCW
+QT -- UC_PC
+QT -- UC_DM
+UC_DN <.. UC_KP : <<extend>>
 @enduml

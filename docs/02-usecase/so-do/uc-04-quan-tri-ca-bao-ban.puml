@@ -1,24 +1,19 @@
 @startuml
 left to right direction
 skinparam shadowing false
+
 actor "Quản trị viên" as QT
-actor "Bác sĩ" as BS
-actor "SMTP" as MAIL
 actor "Lễ tân" as LT
-actor "Bệnh nhân" as BN
 rectangle "Hệ thống quản lý đặt lịch khám bệnh" {
-usecase "UC14  Quản lý danh mục" as UC14
-usecase "UC15  Tạo ca theo tuần" as UC15
-usecase "UC16  Phân công ca" as UC16
-usecase "UC17  Báo bận và xét duyệt" as UC17
-usecase "UC18  Xử lý lịch bị ảnh hưởng" as UC18
+  usecase "UC14  Quản lý danh mục và tài khoản" as UC14
+  usecase "UC15  Tạo ca theo tuần" as UC15
+  usecase "UC16  Phân công ca" as UC16
+  usecase "UC17b  Xét duyệt báo bận" as UC17b
+  usecase "UC18  Xử lý lịch bị ảnh hưởng" as UC18
 }
 QT -- UC14
 QT -- UC15
 QT -- UC16
-BS -- UC17
-QT -- UC17
-BN -- UC18
-MAIL -- UC18
+QT -- UC17b
 LT -- UC18
 @enduml
